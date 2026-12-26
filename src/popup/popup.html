@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sophia Translator</title>
+    <link rel="stylesheet" href="../lib/ui.css" />
+    <link rel="stylesheet" href="popup.css" />
+    <script type="module" src="popup.js"></script>
+  </head>
+  <body>
+    <main>
+      <div class="languages">
+        <label for="source" data-i18n="fromLanguage"></label>
+        <select id="source"></select>
+        <label for="target" data-i18n="toLanguage"></label>
+        <select id="target"></select>
+      </div>
+      <button id="toggle" class="primary" type="button" disabled data-i18n="translatePage"></button>
+      <p id="status" class="dim" role="status"></p>
+      <div id="rules" hidden>
+        <label class="check"><input type="checkbox" id="always-site" /><span></span></label>
+        <label class="check"><input type="checkbox" id="always-language" /><span></span></label>
+        <label class="check"><input type="checkbox" id="never-site" /><span></span></label>
+      </div>
+      <footer>
+        <button id="open-text" class="link" type="button" data-i18n="translateText"></button>
+        <button id="open-options" class="link" type="button" data-i18n="settings"></button>
+        <a id="service" target="_blank" rel="noreferrer"></a>
+      </footer>
+    </main>
+  </body>
+</html>

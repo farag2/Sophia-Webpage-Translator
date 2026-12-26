@@ -1,0 +1,331 @@
+{
+  "extName": {
+    "message": "Sophia Translator",
+    "description": "Name in the stores and in the list of extensions, up to 50 characters. Keep \"Sophia Translator\". Words after it are optional."
+  },
+  "extShortName": {
+    "message": "Sophia Translator",
+    "description": "Keep as it is."
+  },
+  "extDescription": {
+    "message": "Translates web pages in place with Google Translate or DeepL, part by part as you scroll.",
+    "description": "Summary in the stores, up to 132 characters."
+  },
+  "commandToggle": {
+    "message": "Translate the page or show the original",
+    "description": "Name of a keyboard shortcut in the browser settings."
+  },
+  "commandSelection": {
+    "message": "Translate the selected text",
+    "description": "Name of a keyboard shortcut in the browser settings."
+  },
+  "menuPage": {
+    "message": "Translate page / show original",
+    "description": "Context menu item. One item does both, depending on the state of the page."
+  },
+  "menuSelection": {
+    "message": "Translate selected text",
+    "description": "Context menu item."
+  },
+  "selectionTitle": {
+    "message": "Translation of the selected text",
+    "description": "Name of the panel with the translation, read by screen readers."
+  },
+  "translatePage": {
+    "message": "Translate page",
+    "description": "Button in the extension window."
+  },
+  "showOriginal": {
+    "message": "Show original",
+    "description": "The same button after the page is translated: brings the original text back."
+  },
+  "fromLanguage": {
+    "message": "Translate from",
+    "description": "Label of the list of source languages."
+  },
+  "toLanguage": {
+    "message": "Translate to",
+    "description": "Label of the list of target languages."
+  },
+  "detectLanguage": {
+    "message": "Detect language",
+    "description": "First item of the list of source languages."
+  },
+  "pageLanguage": {
+    "message": "Page language: $value$",
+    "description": "$value$ is the name of a language in the nominative case, such as German.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusTranslating": {
+    "message": "Translating…",
+    "description": "Shown while the first part of the page is being translated."
+  },
+  "statusTranslated": {
+    "message": "Translated from: $value$",
+    "description": "$value$ is the name of a language in the nominative case, such as German.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusActive": {
+    "message": "The page is translated as you scroll."
+  },
+  "statusPaused": {
+    "message": "The translation service is limiting requests. Trying again shortly."
+  },
+  "restricted": {
+    "message": "The browser does not let extensions work on this page. You can still select text, right-click it and translate it."
+  },
+  "alwaysSite": {
+    "message": "Always translate $value$",
+    "description": "Checkbox. $value$ is a site address, such as example.com.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "neverSite": {
+    "message": "Never translate $value$ automatically",
+    "description": "Checkbox. $value$ is a site address, such as example.com.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "alwaysLanguage": {
+    "message": "Always translate pages in: $value$",
+    "description": "Checkbox. $value$ is the name of a language in the nominative case, such as German.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "translateText": {
+    "message": "Translate text",
+    "description": "Link to the page where any text can be typed and translated. Also its title."
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "poweredBy": {
+    "message": "Powered by $value$",
+    "description": "$value$ is Google Translate or DeepL.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "translate": {
+    "message": "Translate",
+    "description": "Button: translate the typed text."
+  },
+  "originalText": {
+    "message": "Original text",
+    "description": "Label of the field with the text to translate."
+  },
+  "translation": {
+    "message": "Translation",
+    "description": "Label of the field with the result."
+  },
+  "copy": {
+    "message": "Copy",
+    "description": "Button: copy the translation."
+  },
+  "copied": {
+    "message": "Copied",
+    "description": "Shown on the Copy button for a moment after it is pressed."
+  },
+  "close": {
+    "message": "Close",
+    "description": "Button: close the panel."
+  },
+  "remove": {
+    "message": "Remove",
+    "description": "Button next to a language or a site in a list."
+  },
+  "listEmpty": {
+    "message": "Nothing here yet",
+    "description": "Shown instead of an empty list of languages or sites."
+  },
+  "addLanguage": {
+    "message": "Add a language",
+    "description": "First item of a drop-down list: choose a language to add."
+  },
+  "pageSection": {
+    "message": "Page translation",
+    "description": "Heading in the settings."
+  },
+  "optionFollowLinks": {
+    "message": "Keep translating when I follow links on the same site"
+  },
+  "optionWholePage": {
+    "message": "Translate the whole page at once instead of while scrolling. Sends more text."
+  },
+  "optionTitle": {
+    "message": "Translate the tab title",
+    "description": "Title of the browser tab, that is the title of the page."
+  },
+  "optionAttributes": {
+    "message": "Translate tooltips, field hints and image descriptions",
+    "description": "Field hints are the grey text in empty fields."
+  },
+  "optionPre": {
+    "message": "Translate preformatted text (<pre>). Code is usually set this way.",
+    "description": "Keep <pre>: it is the name of an HTML tag."
+  },
+  "accessSection": {
+    "message": "Access to sites"
+  },
+  "accessMissing": {
+    "message": "The extension sees a page only after you press its button, or on sites you chose to always translate. Access to all sites is needed to translate pages by language and to keep translating as you follow links."
+  },
+  "accessGranted": {
+    "message": "The extension has access to all sites. It still sends text only from pages that are being translated."
+  },
+  "accessGrant": {
+    "message": "Allow on all sites",
+    "description": "Button: opens the permission prompt of the browser."
+  },
+  "accessRevoke": {
+    "message": "Remove access to all sites",
+    "description": "Button."
+  },
+  "alwaysLanguagesTitle": {
+    "message": "Always translate these languages",
+    "description": "Heading above a list. Pages in these languages are translated without a click."
+  },
+  "alwaysLanguagesHint": {
+    "message": "Works on sites the extension has access to. The language is detected on your computer."
+  },
+  "neverLanguagesTitle": {
+    "message": "Never translate these languages",
+    "description": "Heading above a list. Text in these languages is left alone."
+  },
+  "neverLanguagesHint": {
+    "message": "On pages in several languages, text in these languages stays as it is."
+  },
+  "alwaysSitesTitle": {
+    "message": "Always translate these sites"
+  },
+  "neverSitesTitle": {
+    "message": "Never translate these sites automatically"
+  },
+  "sitesHint": {
+    "message": "Sites are added from the extension's button on the toolbar."
+  },
+  "serviceSection": {
+    "message": "Translation service"
+  },
+  "providerFree": {
+    "message": "Google Translate without a key. Works right away, but Google does not document this address and may limit or close it at any time."
+  },
+  "providerCloud": {
+    "message": "Google Cloud Translation API with my own key",
+    "description": "Google Cloud Translation API is the name of a service, keep it."
+  },
+  "apiKey": {
+    "message": "API key"
+  },
+  "cloudKeyHint": {
+    "message": "The key is stored only in this browser and sent only to Google. Google may charge for the text you translate."
+  },
+  "checkKey": {
+    "message": "Check the key",
+    "description": "Button. error_access quotes it, translate both the same way."
+  },
+  "keyWorks": {
+    "message": "The key works"
+  },
+  "shortcutsSection": {
+    "message": "Keyboard shortcuts"
+  },
+  "consentTitle": {
+    "message": "Before the first translation"
+  },
+  "consentWhat": {
+    "message": "To translate a page, the extension sends its text to Google Translate, or to DeepL if you choose it in the settings. This includes whatever is written on the page, even if only you can see it after signing in."
+  },
+  "consentWhen": {
+    "message": "Text is sent only from pages you translate, from sites and languages you choose to always translate, and when you translate selected text. It is sent in parts as you scroll."
+  },
+  "consentNot": {
+    "message": "Page addresses and passwords are never sent. What you type into fields is left out when a page is translated. The developer receives nothing."
+  },
+  "googlePrivacy": {
+    "message": "Google Privacy Policy"
+  },
+  "consentAgree": {
+    "message": "Agree and use the translator",
+    "description": "Button: agree to send page text to the translation service."
+  },
+  "consentDecline": {
+    "message": "Do not send anything",
+    "description": "Button: refuse to send page text."
+  },
+  "consentDone": {
+    "message": "Done. Open any page and press the extension's button on the toolbar."
+  },
+  "consentDeclined": {
+    "message": "Nothing will be sent, so translation is off. If you change your mind, press the extension's button."
+  },
+  "providerDeepl": {
+    "message": "DeepL API with my own key (Free or Pro)"
+  },
+  "deeplKeyHint": {
+    "message": "The key is stored only in this browser and sent only to DeepL. The text of pages goes to DeepL instead of Google. DeepL supports fewer languages."
+  },
+  "privacyTitle": {
+    "message": "Privacy policy"
+  },
+  "privacyAlong": {
+    "message": "Along with the text the service receives the two languages, your IP address, the usual technical headers of your browser and your API key, if you use one."
+  },
+  "privacyStored": {
+    "message": "Settings are kept in the browser and may be synchronised by it. API keys stay in this browser and are not synchronised. Translations are kept in memory and never written to disk. Removing the extension removes its data."
+  },
+  "privacyLimited": {
+    "message": "The text is used only for the translation you asked for. It is not sold, not used for advertising and not read by people on our side."
+  },
+  "deeplPrivacy": {
+    "message": "DeepL Privacy Policy"
+  },
+  "error_language": {
+    "message": "The translation service does not support this language."
+  },
+  "error_access": {
+    "message": "The extension has no access to DeepL. Press “Check the key” in the settings and allow it.",
+    "description": "The quoted words are the button checkKey, translate both the same way."
+  },
+  "error_rate": {
+    "message": "The translation service is limiting requests. Try again later or use your own API key in the settings."
+  },
+  "error_network": {
+    "message": "No connection to the translation service."
+  },
+  "error_key": {
+    "message": "The API key is missing or was not accepted. Check it in the settings."
+  },
+  "error_quota": {
+    "message": "The quota of your API key is used up.",
+    "description": "Quota is the amount of text the key may translate, for example in a month."
+  },
+  "error_service": {
+    "message": "The translation service returned an error."
+  },
+  "error_consent": {
+    "message": "Translation is off until you agree to send text to the translation service."
+  },
+  "error_extension": {
+    "message": "The extension was updated. Reload the page."
+  }
+}

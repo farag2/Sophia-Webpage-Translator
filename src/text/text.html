@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sophia Translator</title>
+    <link rel="icon" href="../icons/icon-32.png" />
+    <link rel="stylesheet" href="../lib/ui.css" />
+    <link rel="stylesheet" href="../lib/page.css" />
+    <script type="module" src="text.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1 data-i18n="translateText"></h1>
+      <div class="field">
+        <label for="input" data-i18n="originalText"></label>
+        <textarea id="input" rows="8" maxlength="5000" dir="auto"></textarea>
+      </div>
+      <div class="actions">
+        <label for="target" data-i18n="toLanguage"></label>
+        <select id="target"></select>
+        <button id="translate" class="primary" type="button" data-i18n="translate"></button>
+        <span id="status" class="dim" role="status"></span>
+      </div>
+      <div class="field">
+        <label for="output" data-i18n="translation"></label>
+        <textarea id="output" rows="8" readonly dir="auto"></textarea>
+      </div>
+      <p><a id="service" target="_blank" rel="noreferrer"></a></p>
+    </main>
+  </body>
+</html>

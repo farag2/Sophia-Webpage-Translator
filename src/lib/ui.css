@@ -1,0 +1,39 @@
+:root {
+  color-scheme: light dark;
+  --back: light-dark(#ffffff, #23222b);
+  --raised: light-dark(#f3f3f6, #2f2e38);
+  --text: light-dark(#15141a, #fbfbfe);
+  --dim: light-dark(#5b5b66, #b6b6c2);
+  --line: light-dark(#cfcfd8, #55545f);
+  --accent: light-dark(#0067c0, #4cc2ff);
+  --on-accent: light-dark(#ffffff, #00121f);
+  --error: light-dark(#b3261e, #ffb4ab);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  font: 14px/1.45 system-ui, sans-serif;
+  color: var(--text);
+  background: var(--back);
+}
+button, select, input[type="text"], input[type="password"], textarea {
+  font: inherit;
+  color: inherit;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+button { cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+button.link { background: none; border: 0; padding: 4px 0; color: var(--accent); }
+button.link:hover { text-decoration: underline; }
+button:disabled { opacity: 0.55; cursor: default; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width: 16px; height: 16px; margin: 2px 0 0; flex: none; }
+.check { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; }
+.check span { overflow-wrap: anywhere; }
+.dim { color: var(--dim); }
+.error { color: var(--error); }

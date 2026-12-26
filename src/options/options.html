@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sophia Translator</title>
+    <link rel="icon" href="../icons/icon-32.png" />
+    <link rel="stylesheet" href="../lib/ui.css" />
+    <link rel="stylesheet" href="../lib/page.css" />
+    <script type="module" src="options.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1 data-i18n="settings"></h1>
+
+      <div class="field">
+        <label for="target" data-i18n="toLanguage"></label>
+        <select id="target"></select>
+      </div>
+
+      <h2 data-i18n="pageSection"></h2>
+      <label class="check"><input type="checkbox" data-setting="followLinks" /><span data-i18n="optionFollowLinks"></span></label>
+      <label class="check"><input type="checkbox" data-setting="wholePage" /><span data-i18n="optionWholePage"></span></label>
+      <label class="check"><input type="checkbox" data-setting="translateTitle" /><span data-i18n="optionTitle"></span></label>
+      <label class="check"><input type="checkbox" data-setting="translateAttributes" /><span data-i18n="optionAttributes"></span></label>
+      <label class="check"><input type="checkbox" data-setting="translatePre" /><span data-i18n="optionPre"></span></label>
+
+      <h2 data-i18n="accessSection"></h2>
+      <p id="access" class="dim"></p>
+      <button id="grant" type="button"></button>
+
+      <h2 data-i18n="alwaysLanguagesTitle"></h2>
+      <p class="dim" data-i18n="alwaysLanguagesHint"></p>
+      <ul class="list" id="alwaysLanguages"></ul>
+      <div class="actions"><select data-add="alwaysLanguages" data-i18n-label="addLanguage"></select></div>
+
+      <h2 data-i18n="neverLanguagesTitle"></h2>
+      <p class="dim" data-i18n="neverLanguagesHint"></p>
+      <ul class="list" id="neverLanguages"></ul>
+      <div class="actions"><select data-add="neverLanguages" data-i18n-label="addLanguage"></select></div>
+
+      <h2 data-i18n="alwaysSitesTitle"></h2>
+      <ul class="list" id="alwaysSites"></ul>
+      <h2 data-i18n="neverSitesTitle"></h2>
+      <ul class="list" id="neverSites"></ul>
+      <p class="dim" data-i18n="sitesHint"></p>
+
+      <h2 data-i18n="serviceSection"></h2>
+      <label class="check"><input type="radio" name="provider" value="free" /><span data-i18n="providerFree"></span></label>
+      <label class="check"><input type="radio" name="provider" value="cloud" /><span data-i18n="providerCloud"></span></label>
+      <label class="check"><input type="radio" name="provider" value="deepl" /><span data-i18n="providerDeepl"></span></label>
+      <div id="key-form" hidden>
+        <div class="field">
+          <label for="key" data-i18n="apiKey"></label>
+          <input type="password" id="key" autocomplete="off" spellcheck="false" />
+          <span id="key-hint" class="dim"></span>
+        </div>
+        <div class="actions">
+          <button id="check" type="button" data-i18n="checkKey"></button>
+          <span id="check-result" role="status"></span>
+        </div>
+      </div>
+
+      <h2 id="shortcuts-title" data-i18n="shortcutsSection"></h2>
+      <p id="shortcuts"></p>
+
+      <p><a id="service" target="_blank" rel="noreferrer"></a></p>
+      <p><a href="../privacy/privacy.html" data-i18n="privacyTitle"></a></p>
+    </main>
+  </body>
+</html>

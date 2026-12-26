@@ -1,0 +1,75 @@
+name: Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag"
+        required: true
+
+jobs:
+  Build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      # Whether the keys are added. The keys themselves are given only to the steps that need them
+      FIREFOX: ${{ secrets.AMO_KEY != '' }}
+      CHROME: ${{ secrets.CHROME_SERVICE_ACCOUNT != '' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@main
+
+      - name: Check release tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          $Version = (Get-Content -Path "manifests\firefox.json" -Raw | ConvertFrom-Json).version
+
+          if ($env:INPUT_TAG -ne $Version)
+          {
+              Write-Warning -Message "Release tag $($env:INPUT_TAG) doesn't match the version $Version in manifests\firefox.json."
+
+              # Exit with a non-zero status to fail the job
+              exit 1
+          }
+
+      - name: Build
+        run: |
+          . ".\build.ps1"
+
+      - name: Test
+        run: |
+          . "Scripts\Test.ps1"
+
+      - name: Uploading
+        id: release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          $Tag    = $env:INPUT_TAG
+          $Assets = @((Get-Item -Path "dist\*.zip").FullName)
+          $Title  = Get-Date -Format "dd.MM.yyyy"
+
+          gh release create $Tag $Assets --title $Title --generate-notes --target $env:GITHUB_SHA
+
+      # Skipped until the keys of the store are added to the repository secrets
+      - name: Publish to addons.mozilla.org
+        if: env.FIREFOX == 'true'
+        env:
+          AMO_KEY: ${{ secrets.AMO_KEY }}
+          AMO_SECRET: ${{ secrets.AMO_SECRET }}
+        run: |
+          . "Scripts\Firefox.ps1"
+
+      # Runs even if the other store has refused the package
+      - name: Publish to Chrome Web Store
+        if: ${{ !cancelled() && steps.release.outcome == 'success' && env.CHROME == 'true' }}
+        env:
+          CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
+          CHROME_ITEM_ID: ${{ secrets.CHROME_ITEM_ID }}
+          CHROME_SERVICE_ACCOUNT: ${{ secrets.CHROME_SERVICE_ACCOUNT }}
+        run: |
+          . "Scripts\Chrome.ps1"

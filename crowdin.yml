@@ -1,0 +1,15 @@
+# https://support.crowdin.com/developer/configuration-file/
+preserve_hierarchy: true
+
+files:
+  - source: /src/_locales/en/messages.json
+    translation: /src/_locales/%two_letters_code%/messages.json
+    type: chrome
+    # Browsers name regional folders with an underscore
+    languages_mapping:
+      two_letters_code:
+        es-419: es_419
+        pt-BR: pt_BR
+        pt-PT: pt_PT
+        zh-CN: zh_CN
+        zh-TW: zh_TW

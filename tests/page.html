@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" class="site">
+<head><meta charset="utf-8"><title>Test page title</title>
+<style>.gap{height:4000px}.scroller{height:200px;overflow:auto}.menu{display:none}nav{display:flex;gap:8px}</style></head>
+<body class="notranslate">
+<nav><a href="#a">Home</a><a href="#b">About us</a></nav>
+<h1 id="heading">Welcome to the test</h1>
+<p id="inline">The <b>quick brown</b> fox <a href="#">jumps over</a> the dog.</p>
+<p id="code">Run <code>npm install</code> to start.</p>
+<pre id="pre">const pre = "do not touch";</pre>
+<p id="no" translate="no">Brand name stays</p>
+<div id="edit" contenteditable="true">My own draft</div>
+<div role="textbox" id="textbox">Another draft</div>
+<p id="word"><span>O</span>nce upon a time</p>
+<p id="ruby"><ruby>人<rt>・</rt></ruby><ruby>間<rt>・</rt></ruby>です</p>
+<p id="lines" style="white-space:pre-wrap">First line
+second line
+
+third line</p>
+<p id="russian">Этот абзац уже по-русски.</p>
+<p id="lost">LOSTMARKERS one <i>two</i> three</p>
+<p id="escape">Use &lt;script&gt; &amp; friends <b>now</b></p>
+<p id="number">12 345</p>
+<p id="reactive">Counter text one</p>
+<form><input id="hint" placeholder="Search here" value="typed by me">
+<input type="submit" id="named" name="action" value="Save changes"><input type="button" id="unnamed" value="Press me">
+<select id="select" name="s"><option selected>First choice</option><option value="2">Second choice</option></select></form>
+<div class="menu" id="menu"><span>Hidden menu item</span></div>
+<open-box id="open"></open-box><closed-box id="closed"></closed-box>
+<div class="scroller" id="scroller"><div style="height:3000px">Top of scroller</div><p id="inner">Bottom of scroller</p></div>
+<iframe id="frame" src="/frame.html" width="300" height="60"></iframe>
+<div id="spa"></div>
+<div class="gap"></div>
+<p id="far">Far away paragraph</p>
+<div class="gap"></div>
+<div id="tall"></div>
+<p><a id="next" href="/second.html">Next page</a></p>
+<script>
+const make = (mode) => class extends HTMLElement { connectedCallback() { this.root_ = this.attachShadow({ mode }); this.root_.innerHTML = `<p title="Shadow hint">Text in ${mode} shadow</p>`; } };
+customElements.define("open-box", make("open")); customElements.define("closed-box", make("closed"));
+document.getElementById("tall").innerHTML = Array.from({ length: 400 }, (_, i) => `Sentence ${"abcdefghij"[i % 10]} of block ${i} here.`).join("<br><br>");
+window.reactiveNode = document.getElementById("reactive").firstChild;
+window.inlineNodes = [...document.getElementById("inline").childNodes];
+</script>
+</body></html>

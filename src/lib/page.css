@@ -1,0 +1,12 @@
+main { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-size: 24px; line-height: 1.25; margin: 0 0 20px; }
+h2 { font-size: 17px; margin: 36px 0 8px; }
+p { margin: 8px 0; max-width: 65ch; }
+.field { display: grid; gap: 6px; margin: 14px 0; justify-items: start; }
+.field > label { font-weight: 600; }
+.field textarea { width: 100%; resize: vertical; }
+.field input[type="text"], .field input[type="password"] { width: min(100%, 420px); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0; }
+.list { list-style: none; margin: 8px 0; padding: 0; border-top: 1px solid var(--line); }
+.list li { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+#shortcuts { white-space: pre-line; }

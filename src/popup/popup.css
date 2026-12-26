@@ -1,0 +1,13 @@
+body { width: 320px; }
+/* Firefox for Android shows the popup as a whole screen. */
+.android body { width: auto; }
+main { padding: 12px; }
+.languages { display: grid; gap: 3px; margin-bottom: 10px; }
+.languages label { font-size: 12px; color: var(--dim); }
+.languages select { margin-bottom: 5px; }
+.languages select { width: 100%; min-width: 0; }
+#toggle { width: 100%; padding: 9px; }
+#status { margin: 8px 0; min-height: 1.45em; }
+#rules { border-top: 1px solid var(--line); padding: 6px 0; }
+footer { display: flex; flex-wrap: wrap; gap: 2px 16px; align-items: center; border-top: 1px solid var(--line); padding-top: 6px; }
+footer a { flex-basis: 100%; font-size: 12px; color: var(--dim); }
