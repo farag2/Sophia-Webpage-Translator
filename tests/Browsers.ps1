@@ -219,6 +219,23 @@ function Start-Chrome
 		$Helper = $Workers | Where-Object -FilterScript {$_.url.EndsWith("/worker.js")} | Select-Object -First 1
 	}
 
+	# Once installed, the extension opens its consent page, on a slow computer later than the tabs below.
+	# It would then come to the front, and text is translated only in the tab the user is looking at
+	$Consent = $null
+	$Deadline = (Get-Date).AddSeconds(30)
+	while (-not $Consent)
+	{
+		if ((Get-Date) -gt $Deadline)
+		{
+			throw "The consent page did not open"
+		}
+		Start-Sleep -Milliseconds 100
+		$Consent = (Invoke-Chrome -Method Target.getTargets).targetInfos | Where-Object -FilterScript {
+			$_.type -eq "page" -and $_.url.EndsWith("/welcome/welcome.html")
+		} | Select-Object -First 1
+	}
+	Invoke-Chrome -Method Target.closeTarget -Parameters @{targetId = $Consent.targetId} | Out-Null
+
 	$Browser.Helper = $Helper.url -replace "/worker\.js$"
 	$Browser.Extension = Open-ChromeTab -Url $Worker.url.Replace("/background/main.js", "/options/options.html")
 	$Browser.Page = Open-ChromeTab -Url $Url
