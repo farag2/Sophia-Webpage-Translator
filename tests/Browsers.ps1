@@ -27,6 +27,9 @@ $Browser = @{
 	Extension = $null
 	# Chrome: address of the helper extension, see Restart-Extension
 	Helper    = $null
+	# Firefox: ID of the extension and the address of its pages
+	Addon     = $null
+	Address   = $null
 }
 
 function Start-BrowserProcess
@@ -128,7 +131,7 @@ function Wait-ChromePage
 		[string]$Url
 	)
 
-	$Deadline = (Get-Date).AddSeconds(10)
+	$Deadline = (Get-Date).AddSeconds(30)
 	while ((Get-Date) -lt $Deadline)
 	{
 		try
@@ -200,19 +203,22 @@ function Start-Chrome
 	$Browser.Socket.Options.Proxy = $null
 	$Browser.Socket.ConnectAsync("ws://127.0.0.1:$($Address[0])$($Address[1])", [Threading.CancellationToken]::None).GetAwaiter().GetResult() | Out-Null
 
+	# Both extensions start on their own time, the helper often later
 	$Worker = $null
-	$Deadline = (Get-Date).AddSeconds(10)
-	while (-not $Worker)
+	$Helper = $null
+	$Deadline = (Get-Date).AddSeconds(30)
+	while (-not $Worker -or -not $Helper)
 	{
 		if ((Get-Date) -gt $Deadline)
 		{
-			throw "The extension did not start"
+			throw "The extension did not start: $(-not $Worker ? "Sophia Translator" : "the test helper")"
 		}
 		Start-Sleep -Milliseconds 100
-		$Worker = (Invoke-Chrome -Method Target.getTargets).targetInfos | Where-Object -FilterScript {$_.type -eq "service_worker" -and $_.url.EndsWith("/background/main.js")} | Select-Object -First 1
+		$Workers = (Invoke-Chrome -Method Target.getTargets).targetInfos | Where-Object -FilterScript {$_.type -eq "service_worker"}
+		$Worker = $Workers | Where-Object -FilterScript {$_.url.EndsWith("/background/main.js")} | Select-Object -First 1
+		$Helper = $Workers | Where-Object -FilterScript {$_.url.EndsWith("/worker.js")} | Select-Object -First 1
 	}
 
-	$Helper = (Invoke-Chrome -Method Target.getTargets).targetInfos | Where-Object -FilterScript {$_.url.EndsWith("/worker.js")} | Select-Object -First 1
 	$Browser.Helper = $Helper.url -replace "/worker\.js$"
 	$Browser.Extension = Open-ChromeTab -Url $Worker.url.Replace("/background/main.js", "/options/options.html")
 	$Browser.Page = Open-ChromeTab -Url $Url
@@ -343,6 +349,8 @@ function Start-Firefox
 		"browser.aboutwelcome.enabled"                  = $false
 		"browser.startup.homepage_override.mstone"      = "ignore"
 		"intl.accept_languages"                         = "en-US"
+		# Only ESR, Developer Edition and Nightly obey it, see Install-FirefoxPackage
+		"xpinstall.signatures.required"                 = $false
 	}
 	$Preferences.GetEnumerator() | ForEach-Object -Process {"user_pref(`"$($_.Key)`", $(ConvertTo-Json -InputObject $_.Value));"} | Set-Content -Path "$($Browser.Profile)\user.js"
 
@@ -373,11 +381,12 @@ function Start-Firefox
 	Invoke-Firefox -Command WebDriver:NewSession -Parameters @{capabilities = @{alwaysMatch = @{acceptInsecureCerts = $true}}} | Out-Null
 	Invoke-Firefox -Command WebDriver:SetTimeouts -Parameters @{script = 50000} | Out-Null
 
-	$ID = Invoke-Firefox -Command Addon:Install -Parameters @{path = $Package; temporary = $true}
-	$HostName = Invoke-FirefoxScript -Code "return WebExtensionPolicy.getByID('$ID').mozExtensionHostname" -Context chrome
+	$Browser.Addon = Invoke-Firefox -Command Addon:Install -Parameters @{path = $Package; temporary = $true}
+	$HostName = Invoke-FirefoxScript -Code "return WebExtensionPolicy.getByID('$($Browser.Addon)').mozExtensionHostname" -Context chrome
+	$Browser.Address = "moz-extension://$HostName"
 
 	# Firefox may replace its first tab while it starts
-	$Deadline = (Get-Date).AddSeconds(10)
+	$Deadline = (Get-Date).AddSeconds(30)
 	while (-not $Browser.Page)
 	{
 		try
@@ -395,11 +404,46 @@ function Start-Firefox
 			Start-Sleep -Milliseconds 100
 		}
 	}
-	$Browser.Extension = (Invoke-Firefox -Command WebDriver:NewWindow -Parameters @{type = "tab"}).handle
-	Switch-FirefoxTab -Handle $Browser.Extension
-	Open-Page -Url "moz-extension://$HostName/options/options.html"
-	Switch-FirefoxTab -Handle $Browser.Page
+	Open-FirefoxExtensionPage
 	Open-Page -Url $Url
+}
+
+# Firefox closes the pages of an extension when it is removed or updated
+function Open-FirefoxExtensionPage
+{
+	if ($Browser.Extension -notin @(Invoke-Firefox -Command WebDriver:GetWindowHandles))
+	{
+		$Browser.Extension = (Invoke-Firefox -Command WebDriver:NewWindow -Parameters @{type = "tab"}).handle
+	}
+
+	Switch-FirefoxTab -Handle $Browser.Extension
+	try
+	{
+		Open-Page -Url "$($Browser.Address)/options/options.html"
+	}
+	finally
+	{
+		Switch-FirefoxTab -Handle $Browser.Page
+	}
+}
+
+# Only an installed extension gets updates as users do: one loaded from a folder is replaced at once.
+# Firefox ESR, Developer Edition and Nightly install extensions without a signature
+function Test-FirefoxUnsigned
+{
+	Invoke-FirefoxScript -Context chrome -Code "return !ChromeUtils.importESModule('resource://gre/modules/AppConstants.sys.mjs').AppConstants.MOZ_REQUIRE_SIGNING"
+}
+
+# Install a packed extension. Over a lower version it is an update
+function Install-FirefoxPackage
+{
+	param ([string]$Archive)
+
+	Invoke-Firefox -Command Addon:Install -Parameters @{path = $Archive; temporary = $false} | Out-Null
+	# An extension that was removed comes back under another address
+	$HostName = Invoke-FirefoxScript -Code "return WebExtensionPolicy.getByID('$($Browser.Addon)').mozExtensionHostname" -Context chrome
+	$Browser.Address = "moz-extension://$HostName"
+	Open-FirefoxExtensionPage
 }
 #endregion Firefox
 
@@ -468,7 +512,16 @@ function Invoke-Extension
 	}
 
 	# The test sandbox does not see the extension API, so it is taken from the page itself
-	Switch-FirefoxTab -Handle $Browser.Extension
+	try
+	{
+		Switch-FirefoxTab -Handle $Browser.Extension
+	}
+	catch
+	{
+		# Firefox closes the page a moment after the extension is removed or updated
+		Open-FirefoxExtensionPage
+		Switch-FirefoxTab -Handle $Browser.Extension
+	}
 	try
 	{
 		Invoke-FirefoxScript -Code (@'

@@ -7,8 +7,8 @@
   // Scripts written without spaces between words.
   const DENSE = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Thai}\p{sc=Lao}\p{sc=Khmer}\p{sc=Myanmar}]/u;
   const DENSE_TARGETS = /^(zh|ja|th|lo|km|my)\b/;
-  // Addresses, @names and #tags mean the same in every language.
-  const VERBATIM = /^(?:[a-z]+:\/\/\S+|www\.\S+|[@#]\S+|\S+@\S+\.\S+)$/i;
+  // Addresses, @names, #tags and file names mean the same in every language.
+  const VERBATIM = /^(?:[a-z]+:\/\/\S+|www\.\S+|[@#]\S+|\S+@\S+\.\S+|(?:[a-z\d-]+\.)+[a-z]{2,}(?:[/?#]\S*)?)$/i;
   // Punctuation, or the second half of a hyphenated word: no space in front of it.
   const HUGS_LEFT = /^(?:[,.;:!?)»”…]|-\p{L})/u;
   const MAX_SEGMENT = 1200;

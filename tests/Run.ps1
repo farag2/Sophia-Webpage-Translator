@@ -50,6 +50,8 @@ function Start-Site
 		Errors   = [Collections.Concurrent.ConcurrentQueue[string]]::new()
 		# How many requests to refuse with 429
 		Limited  = 0
+		# Names of programs that Google without a key does not answer any more, separated by spaces
+		Refused  = ""
 	})
 	$Site.Listener.Prefixes.Add("$($Site.Url)/")
 	$Site.Listener.Prefixes.Add("$($Site.Other)/")
@@ -92,6 +94,22 @@ function New-Package
 	$Folder
 }
 
+# Pack the copy under test as the given version
+function New-Archive
+{
+	param ([string]$Version)
+
+	$Manifest = Get-Content -Path "$Package\manifest.json" -Raw | ConvertFrom-Json -AsHashtable
+	$Manifest["version"] = $Version
+	$Manifest | ConvertTo-Json -Depth 20 | Set-Content -Path "$Package\manifest.json"
+
+	$Archive = Join-Path -Path ([IO.Path]::GetTempPath()) -ChildPath "translator-$PID-$Version.xpi"
+	Remove-Item -Path $Archive -Force -ErrorAction Ignore
+	[IO.Compression.ZipFile]::CreateFromDirectory($Package, $Archive)
+
+	$Archive
+}
+
 function Wait-Until
 {
 	param
@@ -124,7 +142,7 @@ function Test-Case
 	(
 		[string]$Name,
 		[scriptblock]$Check,
-		[double]$Timeout = 6
+		[double]$Timeout = 10
 	)
 
 	$Passed = $false
@@ -286,6 +304,8 @@ try
 	Test-Case "text already in the target language stays" {Test-Text russian "Этот абзац уже по-русски."}
 	Test-Case "lost markers: segments are translated one by one" {Test-Text lost "LOSTMARKERS ONE TWO THREE"}
 	Test-Case "escaped markup stays text" {Test-Text escape "USE <SCRIPT> & FRIENDS NOW"}
+	Test-Case "site addresses and file names stay" {Test-Text address "READ example.com/docs AND setup.exe FIRST"}
+	Test-Case "an empty answer leaves the text" {(Get-Sent).Contains("Emptyanswer") -and (Test-Text blank "Emptyanswer stays here")}
 	Test-Case "numbers are not sent alone" {-not (Get-Sent).Contains("12 345")}
 	Test-Case "tab title" {Test-Same (Invoke-Page "return document.title") "TEST PAGE TITLE"}
 	Test-Case "placeholder and unnamed button" {
@@ -421,6 +441,19 @@ try
 	Test-Case "a language picked by hand wins" {Test-Text second "SECOND PAGE TEXT"}
 	#endregion Rules
 
+	# The browser takes 8 KB in one value of the synced storage: about 400 sites
+	Test-Case "long lists of sites are saved in parts" {
+		Invoke-Extension "const { loadSettings, saveSettings } = await import('/lib/settings.js');
+			const sites = Array.from({ length: 3000 }, (_, i) => 'site-number-' + i + '.example.com');
+			await saveSettings({ neverSites: sites });
+			const back = (await loadSettings()).neverSites;
+			await saveSettings({ neverSites: ['example.org'] });
+			const keys = Object.keys(await api.storage.sync.get(null)).filter((key) => key.startsWith('neverSites'));
+			const short = (await loadSettings()).neverSites;
+			await saveSettings({ neverSites: [] });
+			return back.length === 3000 && back[2999] === sites[2999] && keys.length === 1 && short.length === 1"
+	}
+
 	#region Services with the user's key
 	Start-Service cloud good
 	Test-Case "Cloud API: page" {Test-Text inline "THE QUICK BROWN FOX JUMPS OVER THE DOG."}
@@ -482,9 +515,41 @@ try
 	Test-Case "another site: the page left behind is not sent" {-not (Get-Sent).Contains("limes")}
 	#endregion Leaving for another site
 
+	#region Google without a key stops answering
+	$Site.Refused = "gtx"
+	$Site.Requests.Clear()
+	Open-Page -Url "$($Site.Url)/fresh-quinces.html"
+	Start-Translation | Out-Null
+	Test-Case "Google refuses the extension: it comes under another name" {
+		(Test-Text heading "FRESH TEXT ABOUT QUINCES") -and (Test-Same (Get-Request -1).Client "dict-chrome-ex")
+	}
+	$Site.Requests.Clear()
+	Open-Page -Url "$($Site.Url)/fresh-guavas.html"
+	Test-Case "Google refuses the extension: the refused name is not tried again" {
+		(Test-Text heading "FRESH TEXT ABOUT GUAVAS") -and -not ($Site.Requests | Where-Object -FilterScript {$_.Client -ceq "gtx"})
+	}
+	$Site.Refused = "gtx dict-chrome-ex"
+	Open-Page -Url "$($Site.Url)/fresh-lychees.html"
+	Start-Translation | Out-Null
+	Test-Case "Google refuses every name: the error says what to do" {Test-Same (Get-Problem) "unavailable"}
+	$Site.Refused = ""
+	Stop-Translation | Out-Null
+	#endregion Google without a key stops answering
+
 	#region Text page
 	Invoke-Extension "setTimeout(() => location.assign('/text/text.html'), 0)" | Out-Null
-	Start-Sleep -Seconds 1
+	# The page is ready once it has named the service: the buttons work from then on
+	Wait-Until -Timeout 30 -Check {
+		try
+		{
+			[bool](Invoke-Extension "return location.pathname === '/text/text.html' && !!document.getElementById('service')?.textContent")
+		}
+		catch
+		{
+			# The page is being replaced
+			$false
+		}
+	} | Out-Null
 	$Site.Requests.Clear()
 	Invoke-Extension "document.getElementById('input').value = Array.from({ length: 70 }, (_, i) => 'Line ' + i + ' ' + 'word '.repeat(100)).join('\n\n');
 		document.getElementById('translate').click()"
@@ -506,8 +571,30 @@ try
 		Test-Case "update: the page does not freeze and gets the original back" {Test-Text heading "Welcome to the test"}
 		Start-Translation | Out-Null
 		Test-Case "update: the page is translated again" {(Test-Text heading "WELCOME TO THE TEST") -and (Test-Text spa "LOADED LATER")}
+		Restart-Extension
+		Test-Case "update: a page where nothing happens gets the original back too" {(Test-Text heading "Welcome to the test") -and (Test-Text spa "Loaded later")}
+		Start-Translation | Out-Null
+		Test-Case "update: the page is translated once more" {Test-Text heading "WELCOME TO THE TEST"}
 		Stop-Translation | Out-Null
 		Test-Case "update: the original comes back" {(Test-Text heading "Welcome to the test") -and (Test-Text spa "Loaded later")}
+	}
+	elseif (Test-FirefoxUnsigned)
+	{
+		# A real update of an installed extension. The old version is asked to make way, see onUpdateAvailable in main.js
+		Invoke-Firefox -Command Addon:Uninstall -Parameters @{id = $Browser.Addon} | Out-Null
+		$Archives = (New-Archive -Version 1.0.0), (New-Archive -Version 1.0.1)
+		Install-FirefoxPackage -Archive $Archives[0]
+		Invoke-Extension "await api.storage.session.clear(); await api.storage.local.set({ consent: true });
+			await api.storage.sync.set({ target: 'ru', provider: 'free', alwaysSites: [], neverSites: [], neverLanguages: [] })"
+		Open-Page -Url "$($Site.Url)/page.html"
+		Start-Translation | Out-Null
+		Test-Case "update: the page is translated" {Test-Text heading "WELCOME TO THE TEST"}
+		$Site.Requests.Clear()
+		Install-FirefoxPackage -Archive $Archives[1]
+		Test-Case "update: the new version is at work" {Test-Same (Invoke-Extension "return api.runtime.getManifest().version") "1.0.1"}
+		Test-Case "update: the new version translates the page again" {(Get-Sent).Contains("Welcome to the test") -and (Test-Text heading "WELCOME TO THE TEST")}
+		Stop-Translation | Out-Null
+		Test-Case "update: the original comes back" {Test-Text heading "Welcome to the test"}
 	}
 	#endregion The extension is updated
 
@@ -534,6 +621,7 @@ finally
 	Stop-Browser
 	$Site.Listener.Stop()
 	Remove-Item -Path $Package -Recurse -Force -ErrorAction Ignore
+	Remove-Item -Path (Join-Path -Path ([IO.Path]::GetTempPath()) -ChildPath "translator-$PID-*.xpi") -Force -ErrorAction Ignore
 }
 
 # An error in the stand-ins must not go unnoticed

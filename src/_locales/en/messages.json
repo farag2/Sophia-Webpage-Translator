@@ -91,6 +91,15 @@
       }
     }
   },
+  "linksHint": {
+    "message": "Firefox allows translating this page only. Tick “Always translate $value$” and the pages you open by links will be translated too.",
+    "description": "Hint under the alwaysSite checkbox, Firefox only. Quote alwaysSite the way it is translated. $value$ is a site address, such as example.com.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
   "neverSite": {
     "message": "Never translate $value$ automatically",
     "description": "Checkbox. $value$ is a site address, such as example.com.",
@@ -156,6 +165,10 @@
   "listEmpty": {
     "message": "Nothing here yet",
     "description": "Shown instead of an empty list of languages or sites."
+  },
+  "listFull": {
+    "message": "The lists of sites are full. Remove some sites in the settings.",
+    "description": "Error in the popup. The browser did not save one more site: the storage that it syncs between devices has a size limit."
   },
   "addLanguage": {
     "message": "Add a language",
@@ -321,6 +334,10 @@
   },
   "error_service": {
     "message": "The translation service returned an error."
+  },
+  "error_unavailable": {
+    "message": "Google Translate without a key is not answering. Try again later or use your own API key in the settings.",
+    "description": "Error. The free service, which needs no API key, refused the request. Unlike error_rate this may last for days."
   },
   "error_consent": {
     "message": "Translation is off until you agree to send text to the translation service."

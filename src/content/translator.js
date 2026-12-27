@@ -257,6 +257,12 @@
       if (this.options.translateTitle) this.queueTitle();
       if (document.body) this.walk(document.body, false);
       this.report();
+      this.watch();
+    }
+
+    /** Without its extension nobody can ask this script for the original, so put it back right away. */
+    watch() {
+      this.later("watch", 2000, () => (orphaned() ? stop() : this.watch()));
     }
 
     stop() {
@@ -499,7 +505,7 @@
         this.failures = 0;
         items.forEach((html, i) => {
           for (const job of batch.get(html)) {
-            memory.set(this.memoryKey(job), answer.results[i]);
+            if (answer.results[i].text.trim()) memory.set(this.memoryKey(job), answer.results[i]);
             this.apply(job, answer.results[i]);
           }
         });
@@ -542,7 +548,8 @@
         return this.enqueue({ ...job, source: pageLanguage });
       }
 
-      const keep = this.source === "auto" && (this.never.has(language) || language === this.target);
+      // An empty answer would wipe the text off the page.
+      const keep = !text.trim() || (this.source === "auto" && (this.never.has(language) || language === this.target));
       if (job.element) return this.applyAttribute(job, keep ? job.text : unescapeHtml(text).trim());
 
       const { piece, segment } = job;

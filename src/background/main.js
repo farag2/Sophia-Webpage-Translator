@@ -172,6 +172,45 @@ api.tabs.onUpdated.addListener((tabId, change, tab) => {
   }
 });
 
+// ---------------------------------------------------------------- updates
+
+// A new version is waiting. The scripts in the pages do not outlive the old one, and the text they translated
+// would stay with nobody left to put the original back. So restore the pages, let the new version in,
+// and let it translate the same tabs again.
+const RESUME = "resume";
+
+api.runtime.onUpdateAvailable?.addListener(async () => {
+  try {
+    const tabs = {};
+    for (const tab of await api.tabs.query({})) {
+      const state = await getTabState(tab.id);
+      if (!state) continue;
+      if (!state.paused && !tab.incognito) tabs[tab.id] = state;
+      await askPage(tab.id, { type: "stop" }, null);
+    }
+    await api.storage.local.set({ [RESUME]: { tabs, time: Date.now() } });
+  } finally {
+    api.runtime.reload();
+  }
+});
+
+async function resume() {
+  const { [RESUME]: saved } = await api.storage.local.get(RESUME);
+  if (!saved) return;
+  await api.storage.local.remove(RESUME);
+  // After a restart of the browser the numbers belong to other tabs.
+  if (Date.now() - saved.time > 60_000) return;
+  for (const [id, state] of Object.entries(saved.tabs)) {
+    const tab = await api.tabs.get(Number(id)).catch(() => null);
+    if (!tab) continue;
+    await setTabState(tab.id, state);
+    // The address is visible only with access to the site. Without it the tab waits for the next click.
+    if (siteOf(tab.url) === state.site) await startPage(tab, state, true);
+  }
+}
+
+resume().catch((error) => console.warn("Translation was not resumed:", error));
+
 // ---------------------------------------------------------------- user commands
 
 api.contextMenus?.onClicked.addListener((info, tab) => {

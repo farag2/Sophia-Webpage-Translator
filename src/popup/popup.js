@@ -17,6 +17,7 @@ const [[tab], settings] = await Promise.all([
 const site = siteOf(tab.url);
 let language = ""; // of the page
 let active = false;
+let siteAccess = true; // until showRules() has asked the browser
 
 // ---------------------------------------------------------------- languages
 
@@ -66,6 +67,18 @@ function showState(state) {
   $("toggle").textContent = t(active ? "showOriginal" : "translatePage");
   $("status").className = state?.error ? "error" : "dim";
   $("status").textContent = describe(state);
+  showLinksHint();
+}
+
+/**
+ * Firefox lets an extension into a page for one click on its button, and takes that back when the tab
+ * loads the next page. Only access to the site keeps the translation going there. Chrome keeps the
+ * permission while the tab stays on the same site.
+ */
+function showLinksHint() {
+  const needed = !!api.runtime.getBrowserInfo && active && !!site && settings.followLinks && !siteAccess;
+  $("links-hint").hidden = !needed;
+  if (needed) $("links-hint").textContent = t("linksHint", site);
 }
 
 function describe(state) {
@@ -88,10 +101,11 @@ async function refresh() {
 // ---------------------------------------------------------------- rules
 
 async function showRules() {
-  const [siteAccess, fullAccess] = await Promise.all([
+  const [access, fullAccess] = await Promise.all([
     site ? hasAccess(originPattern(site)) : false,
     hasAccess(ALL_SITES),
   ]);
+  siteAccess = access;
   const row = (id, visible, label, checked) => {
     $(id).closest("label").hidden = !visible;
     $(id).nextElementSibling.textContent = label;
@@ -106,14 +120,22 @@ async function showRules() {
     fullAccess && settings.alwaysLanguages.includes(language),
   );
   $("rules").hidden = !site;
+  showLinksHint();
 }
 
 const without = (list, value) => list.filter((item) => item !== value);
 const withoutSite = (list) => list.filter((rule) => !siteMatches(site, [rule]));
 
 async function update(patch) {
+  const before = Object.fromEntries(Object.keys(patch).map((key) => [key, settings[key]]));
   Object.assign(settings, patch);
-  await saveSettings(patch);
+  try {
+    await saveSettings(patch);
+  } catch {
+    Object.assign(settings, before);
+    $("status").className = "error";
+    $("status").textContent = t("listFull");
+  }
   await showRules();
 }
 

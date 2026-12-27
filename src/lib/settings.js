@@ -16,13 +16,58 @@ export const DEFAULTS = Object.freeze({
   translatePre: false,
 });
 
+// Synced storage takes 8 KB in one value, which is about 400 sites, and 100 KB in all.
+// So a long list of sites is kept in parts: alwaysSites, alwaysSites#1, alwaysSites#2...
+const LONG_LISTS = ["alwaysSites", "neverSites"];
+const PART_BYTES = 6000;
+const partKey = (name, index) => (index ? `${name}#${index}` : name);
+
+function splitList(list) {
+  const encoder = new TextEncoder();
+  const parts = [[]];
+  let size = 0;
+  for (const item of list) {
+    const bytes = encoder.encode(JSON.stringify(item)).length + 1;
+    if (size + bytes > PART_BYTES && parts.at(-1).length) {
+      parts.push([]);
+      size = 0;
+    }
+    parts.at(-1).push(item);
+    size += bytes;
+  }
+  return parts;
+}
+
 export async function loadSettings() {
-  const settings = { ...DEFAULTS, ...(await api.storage.sync.get(DEFAULTS)) };
+  const stored = await api.storage.sync.get(null);
+  const settings = { ...DEFAULTS };
+  for (const key of Object.keys(DEFAULTS)) if (key in stored) settings[key] = stored[key];
+  for (const name of LONG_LISTS) {
+    for (let i = 1; Array.isArray(stored[partKey(name, i)]); i++) settings[name] = settings[name].concat(stored[partKey(name, i)]);
+  }
   settings.target = normalizeLanguage(settings.target) || normalizeLanguage(api.i18n.getUILanguage()) || "en";
   return settings;
 }
 
-export const saveSettings = (patch) => api.storage.sync.set(patch);
+/** Rejects when the synced storage is full. */
+export async function saveSettings(patch) {
+  const items = { ...patch };
+  const lists = LONG_LISTS.filter((name) => name in patch);
+  const counts = {};
+  for (const name of lists) {
+    const parts = splitList(patch[name]);
+    parts.forEach((part, i) => (items[partKey(name, i)] = part));
+    counts[name] = parts.length;
+  }
+  await api.storage.sync.set(items);
+  if (!lists.length) return;
+  // Parts left over from a list that was longer.
+  const extra = Object.keys(await api.storage.sync.get(null)).filter((key) => {
+    const [name, index] = key.split("#");
+    return index && lists.includes(name) && Number(index) >= counts[name];
+  });
+  if (extra.length) await api.storage.sync.remove(extra);
+}
 
 /** @param {"cloud"|"deepl"} provider */
 export const loadKey = async (provider) => (await api.storage.local.get({ [`${provider}Key`]: "" }))[`${provider}Key`];

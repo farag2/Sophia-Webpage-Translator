@@ -14,7 +14,7 @@
 #Requires -Version 7.4
 param
 (
-	# Synchronized hashtable: Listener, Requests, Errors, Limited, Folder
+	# Synchronized hashtable: Listener, Requests, Errors, Limited, Refused, Folder
 	[Parameter(Mandatory = $true)]
 	[hashtable]
 	$Site
@@ -43,6 +43,12 @@ function ConvertTo-Translation
 	if ($Html.Contains("LOSTMARKERS") -and $Html.Contains("<a"))
 	{
 		return ($Html -replace "<[^>]*>").ToUpperInvariant()
+	}
+
+	# A service that is out of order
+	if ($Html.Contains("Emptyanswer"))
+	{
+		return ""
 	}
 
 	# Tags and entities stay as they are
@@ -115,6 +121,10 @@ function Send-Google
 	{
 		$Site.Limited--
 		return Send-Reply -Status 429 -Body "<html>Sorry...</html>"
+	}
+	if ($Context.Request.QueryString["client"] -cin $Site.Refused.Split(" "))
+	{
+		return Send-Reply -Status 403 -Body "<html><title>Error 403 (Forbidden)!!1</title></html>"
 	}
 
 	$Auto = $Context.Request.QueryString["sl"] -eq "auto"
@@ -225,6 +235,7 @@ while ($Site.Listener.IsListening)
 
 		$Site.Requests.Enqueue([PSCustomObject]@{
 			Path    = $Path
+			Client  = $Context.Request.QueryString["client"]
 			Texts   = $Texts
 			Data    = $Data
 			Headers = $Headers

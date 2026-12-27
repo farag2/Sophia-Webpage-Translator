@@ -9,7 +9,7 @@ const CACHE_LIMIT = 4000;
 
 export class TranslateError extends Error {
   /**
-   * @param {"rate"|"network"|"key"|"quota"|"language"|"access"|"service"} code
+   * @param {"rate"|"network"|"key"|"quota"|"language"|"access"|"unavailable"|"service"} code
    * @param {boolean} retryable whether the same request may succeed a little later
    */
   constructor(code, retryable, detail = "") {
@@ -65,12 +65,33 @@ async function request(url, init) {
   return response;
 }
 
+// Translation without a key is not a public API: Google answers the programs it knows by name
+// and may stop answering one of them. Then the next name is tried, until the browser is restarted.
+const FREE_CLIENTS = ["gtx", "dict-chrome-ex"];
+let freeClient = 0;
+
 async function requestFree(items, source, target) {
-  const query = new URLSearchParams({ client: "gtx", sl: source, tl: target, format: "html" });
+  for (;;) {
+    const index = freeClient;
+    try {
+      return await askFree(FREE_CLIENTS[index], items, source, target);
+    } catch (error) {
+      if (error.code !== "unavailable") throw error;
+      if (freeClient === index) {
+        if (index + 1 >= FREE_CLIENTS.length) throw error;
+        freeClient++;
+      }
+    }
+  }
+}
+
+async function askFree(client, items, source, target) {
+  const query = new URLSearchParams({ client, sl: source, tl: target, format: "html" });
   const body = new URLSearchParams();
   for (const item of items) body.append("q", item);
   const response = await request(`${FREE_URL}?${query}`, { body });
-  if (!response.ok) throw new TranslateError("service", response.status >= 500, `HTTP ${response.status}`);
+  if (response.status >= 500) throw new TranslateError("service", true, `HTTP ${response.status}`);
+  if (!response.ok) throw new TranslateError("unavailable", false, `HTTP ${response.status}`);
   let data;
   try {
     data = await response.json();
@@ -78,6 +99,7 @@ async function requestFree(items, source, target) {
     // Google answers with an HTML page when it asks for a CAPTCHA.
     throw new TranslateError("rate", true);
   }
+  if (!Array.isArray(data) || data.length !== items.length) throw new TranslateError("unavailable", false, "Unexpected response");
   // With automatic detection every entry is [text, language], otherwise it is just the text.
   return data.map((entry) =>
     Array.isArray(entry) ? { text: entry[0], language: entry[1] || "" } : { text: entry, language: source },
@@ -176,7 +198,8 @@ export async function translate(items, { source = "auto", target, provider = "fr
   return items.map((item) => {
     const key = keyOf(item);
     const value = fresh.get(item) || cache.get(key);
-    remember(key, value);
+    // An empty answer is a failure of the service: ask again next time.
+    if (value.text.trim()) remember(key, value);
     return value;
   });
 }
