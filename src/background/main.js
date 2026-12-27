@@ -55,7 +55,7 @@ async function showState(tabId, state) {
   const translated = state !== "original";
   try {
     await api.action.setIcon({ tabId, path: translated ? ICONS.translated : ICONS.original });
-    await api.action.setBadgeBackgroundColor({ tabId, color: "#b3261e" });
+    await api.action.setBadgeBackgroundColor({ tabId, color: "#c42b1c" });
     await api.action.setBadgeText({ tabId, text: state === "error" ? "!" : "" });
   } catch {
     // The tab was closed in the meantime.

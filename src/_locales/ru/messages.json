@@ -5,6 +5,9 @@
   "extShortName": {
     "message": "Sophia Translator"
   },
+  "actionTitle": {
+    "message": "Sophia Translator: перевести страницу"
+  },
   "extDescription": {
     "message": "Переводит веб-страницы через Google Translate или DeepL прямо на месте, по частям, по мере прокрутки."
   },

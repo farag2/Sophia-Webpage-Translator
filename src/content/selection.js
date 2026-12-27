@@ -50,8 +50,8 @@
     close();
     const dark = matchMedia("(prefers-color-scheme: dark)").matches;
     const colors = dark
-      ? { back: "#2b2a33", text: "#fbfbfe", dim: "#bfbfc9", line: "#52525e", button: "#43424d" }
-      : { back: "#ffffff", text: "#15141a", dim: "#5b5b66", line: "#cfcfd8", button: "#ececf1" };
+      ? { back: "#232735", text: "#f8f9fc", dim: "#cdced3", line: "#393d49", button: "#3b3f4c" }
+      : { back: "#fafafb", text: "#222222", dim: "#5f5f60", line: "#e6e6e7", button: "#ececee" };
 
     host = document.createElement("sophia-translation");
     host.setAttribute("translate", "no");
@@ -59,7 +59,7 @@
     const panel = make(
       "div",
       `box-sizing: border-box; width: min(420px, calc(100vw - 16px)); max-height: min(360px, calc(100vh - 16px));
-       display: flex; flex-direction: column; font: 14px/1.5 system-ui, sans-serif; color: ${colors.text};
+       display: flex; flex-direction: column; font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: ${colors.text};
        background: ${colors.back}; border: 1px solid ${colors.line}; border-radius: 8px;
        box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);`,
     );
@@ -68,7 +68,7 @@
     const head = make("div", `display: flex; align-items: center; gap: 8px; padding: 8px 8px 0 12px; font-size: 12px; color: ${colors.dim};`);
     const languages = make("span", "flex: 1; min-width: 0; overflow-wrap: anywhere;", t("statusTranslating"));
     const buttonCss = `all: unset; box-sizing: border-box; padding: 3px 10px; border-radius: 4px; cursor: pointer;
-      font: 12px/1.5 system-ui, sans-serif; color: ${colors.text}; background: ${colors.button};`;
+      font: 12px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: ${colors.text}; background: ${colors.button};`;
     const copy = make("button", buttonCss, t("copy"));
     const shut = make("button", buttonCss, t("close"));
     copy.style.display = "none";

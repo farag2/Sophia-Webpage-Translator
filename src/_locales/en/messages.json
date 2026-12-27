@@ -7,6 +7,10 @@
     "message": "Sophia Translator",
     "description": "Keep as it is."
   },
+  "actionTitle": {
+    "message": "Sophia Translator: translate this page",
+    "description": "Tooltip of the toolbar button, says what the button does. Keep \"Sophia Translator\"."
+  },
   "extDescription": {
     "message": "Translates web pages in place with Google Translate or DeepL, part by part as you scroll.",
     "description": "Summary in the stores, up to 132 characters."

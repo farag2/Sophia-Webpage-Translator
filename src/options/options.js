@@ -139,4 +139,4 @@ $("shortcuts").textContent = commands
   .filter((command) => command.shortcut)
   .map((command) => `${command.shortcut}: ${command.description}`)
   .join("\n");
-$("shortcuts-title").hidden = !$("shortcuts").textContent; // Firefox for Android has none
+$("shortcuts-title").parentElement.hidden = !$("shortcuts").textContent; // Firefox for Android has none

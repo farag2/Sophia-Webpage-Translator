@@ -1,38 +1,64 @@
+/* The colours and shapes of SophiApp for Windows: its Themes.xaml and the WinUI controls with the standard Windows accent */
 :root {
   color-scheme: light dark;
-  --back: light-dark(#ffffff, #23222b);
-  --raised: light-dark(#f3f3f6, #2f2e38);
-  --text: light-dark(#15141a, #fbfbfe);
-  --dim: light-dark(#5b5b66, #b6b6c2);
-  --line: light-dark(#cfcfd8, #55545f);
+  --back: light-dark(#fafafb, #222635);
+  --card: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.1));
+  --card-line: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.1));
+  --control: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.06));
+  --control-hover: light-dark(rgb(249 249 249 / 0.5), rgb(255 255 255 / 0.082));
+  --control-pressed: light-dark(rgb(249 249 249 / 0.3), rgb(255 255 255 / 0.03));
+  --control-line: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.07));
+  --control-bottom: light-dark(rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.07));
+  --field-bottom: light-dark(rgb(0 0 0 / 0.45), rgb(255 255 255 / 0.54));
+  --field-focus: light-dark(#ffffff, rgb(30 30 30 / 0.7));
+  --text: light-dark(#222222, #f8f9fc);
+  --dim: light-dark(rgb(0 0 0 / 0.62), rgb(255 255 255 / 0.77));
+  --line: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.1));
   --accent: light-dark(#0067c0, #4cc2ff);
-  --on-accent: light-dark(#ffffff, #00121f);
-  --error: light-dark(#b3261e, #ffb4ab);
+  --accent-hover: light-dark(#1976c6, #48b2eb);
+  --accent-pressed: light-dark(#3284cc, #44a3d7);
+  --on-accent: light-dark(#ffffff, #000000);
+  --link: light-dark(#003e92, #99ebff);
+  --focus: light-dark(#000000, #ffffff);
+  --error: light-dark(#c42b1c, #ff99a4);
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body {
   margin: 0;
-  font: 14px/1.45 system-ui, sans-serif;
+  font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   color: var(--text);
   background: var(--back);
 }
 button, select, input[type="text"], input[type="password"], textarea {
   font: inherit;
   color: inherit;
-  background: var(--raised);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 6px 10px;
+  background: var(--control);
+  border: 1px solid var(--control-line);
+  border-bottom-color: var(--control-bottom);
+  border-radius: 4px;
+  padding: 5px 11px;
+  min-height: 32px;
 }
 button { cursor: pointer; }
-button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
-button.link { background: none; border: 0; padding: 4px 0; color: var(--accent); }
+button:hover, select:hover { background: var(--control-hover); }
+button:active { background: var(--control-pressed); }
+input[type="text"], input[type="password"], textarea { border-bottom-color: var(--field-bottom); }
+input[type="text"]:focus, input[type="password"]:focus, textarea:focus {
+  background: var(--field-focus);
+  border-bottom-color: var(--accent);
+  box-shadow: inset 0 -1px 0 var(--accent);
+  outline: none;
+}
+button.primary { background: var(--accent); border-color: transparent; color: var(--on-accent); }
+button.primary:hover { background: var(--accent-hover); }
+button.primary:active { background: var(--accent-pressed); }
+button.link { background: none; border: 0; min-height: 0; padding: 4px 0; color: var(--link); }
 button.link:hover { text-decoration: underline; }
 button:disabled { opacity: 0.55; cursor: default; }
-a { color: var(--accent); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width: 16px; height: 16px; margin: 2px 0 0; flex: none; }
+a { color: var(--link); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width: 18px; height: 18px; margin: 1px 0 0; flex: none; }
 .check { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; }
 .check span { overflow-wrap: anywhere; }
 .dim { color: var(--dim); }
