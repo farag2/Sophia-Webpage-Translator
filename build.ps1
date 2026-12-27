@@ -3,9 +3,10 @@
 	Build the extension packages for Firefox and Chrome
 
 	.DESCRIPTION
-	Copies src and the manifest of each browser to dist\<browser> and packs it twice:
-	dist\sophia-translator-<version>-<browser>.zip holds a folder of the same name, to unpack and load by hand,
-	dist\sophia-translator-<version>-<browser>-store.zip has manifest.json at the top, as the stores require.
+	Copies src and the manifest of each browser to dist\<browser> and packs it:
+	dist\sophia-translator-<version>-<browser>-store.zip has manifest.json at the top, as the stores require,
+	dist\sophia-translator-<version>-chrome.zip holds a folder of the same name, to unpack and load by hand.
+	Firefox loads the store package as it is, so it needs no other one.
 	The code is not minified or transpiled, so the packages contain the sources as they are.
 
 	.EXAMPLE
@@ -78,6 +79,12 @@ foreach ($Browser in "firefox", "chrome")
 	$Package = Join-Path $Dist "$Name-store.zip"
 	[System.IO.Compression.ZipFile]::CreateFromDirectory($Folder, $Package)
 	Write-Output $Package
+
+	# Firefox loads the package above as it is, Chrome only a folder
+	if ($Browser -ne "chrome")
+	{
+		continue
+	}
 
 	# For people: everything in a folder, so that unpacking does not scatter the files
 	$Package = Join-Path $Dist "$Name.zip"

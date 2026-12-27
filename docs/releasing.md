@@ -7,7 +7,7 @@
 
 A store is skipped until its keys are added. The very first version is uploaded to the stores by hand: download both `*-store.zip` packages from the release page.
 
-The release has two packages for each browser. The stores take only `*-store.zip`, with `manifest.json` at the top. The other one holds a folder, to unpack and load in `chrome://extensions` with developer mode on.
+The release has three packages. The stores take only `*-store.zip`, with `manifest.json` at the top. To try the extension by hand, load `*-firefox-store.zip` as it is in `about:debugging#/runtime/this-firefox`. Chrome loads only a folder: unpack `*-chrome.zip`, which holds one, and load it in `chrome://extensions` with developer mode on.
 
 If addons.mozilla.org finds errors in the package, no release is created: fix them and run `Build` again. If a store refuses the package later, fix the cause and raise the version: a release with the same tag cannot be created again.
 
