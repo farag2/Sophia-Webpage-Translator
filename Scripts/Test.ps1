@@ -17,7 +17,7 @@ $Browsers = Join-Path -Path $Root -ChildPath "browsers"
 
 # Get the latest addons-linter, the same one addons.mozilla.org checks packages with
 # https://github.com/mozilla/addons-linter
-npx --yes addons-linter@latest (Get-Item -Path "$Root\dist\*-firefox.zip").FullName
+npx --yes addons-linter@latest (Get-Item -Path "$Root\dist\*-firefox-store.zip").FullName
 if ($LASTEXITCODE -ne 0)
 {
 	throw "The Mozilla linter has found errors"

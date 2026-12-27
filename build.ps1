@@ -3,7 +3,9 @@
 	Build the extension packages for Firefox and Chrome
 
 	.DESCRIPTION
-	Copies src and the manifest of each browser to dist\<browser> and packs it to dist\sophia-translator-<version>-<browser>.zip.
+	Copies src and the manifest of each browser to dist\<browser> and packs it twice:
+	dist\sophia-translator-<version>-<browser>.zip holds a folder of the same name, to unpack and load by hand,
+	dist\sophia-translator-<version>-<browser>-store.zip has manifest.json at the top, as the stores require.
 	The code is not minified or transpiled, so the packages contain the sources as they are.
 
 	.EXAMPLE
@@ -70,7 +72,27 @@ foreach ($Browser in "firefox", "chrome")
 	Copy-Item (Join-Path $PSScriptRoot "manifests\$Browser.json") (Join-Path $Folder "manifest.json")
 	Copy-Item (Join-Path $PSScriptRoot "LICENSE") $Folder
 
-	$Package = Join-Path $Dist "sophia-translator-$($Versions[0])-$Browser.zip"
+	$Name = "sophia-translator-$($Versions[0])-$Browser"
+
+	# For the stores: manifest.json at the top
+	$Package = Join-Path $Dist "$Name-store.zip"
 	[System.IO.Compression.ZipFile]::CreateFromDirectory($Folder, $Package)
+	Write-Output $Package
+
+	# For people: everything in a folder, so that unpacking does not scatter the files
+	$Package = Join-Path $Dist "$Name.zip"
+	$Archive = [System.IO.Compression.ZipFile]::Open($Package, "Create")
+	try
+	{
+		foreach ($File in Get-ChildItem $Folder -Recurse -File)
+		{
+			$Entry = "$Name/" + [System.IO.Path]::GetRelativePath($Folder, $File.FullName).Replace("\", "/")
+			[System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($Archive, $File.FullName, $Entry) | Out-Null
+		}
+	}
+	finally
+	{
+		$Archive.Dispose()
+	}
 	Write-Output $Package
 }

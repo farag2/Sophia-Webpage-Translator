@@ -48,7 +48,7 @@ There is no bundler and nothing to install. PowerShell 7 copies the files and pa
 .\build.ps1
 ```
 
-The packages appear in `dist`. To try the extension without packing, load `dist\firefox\manifest.json` in `about:debugging#/runtime/this-firefox`, or the `dist\chrome` folder in `chrome://extensions` with developer mode on.
+The packages appear in `dist`, two for each browser: `*-store.zip` has `manifest.json` at the top, as the stores require, the other one holds a folder to unpack. To try the extension without packing, load `dist\firefox\manifest.json` in `about:debugging#/runtime/this-firefox`, or the `dist\chrome` folder in `chrome://extensions` with developer mode on.
 
 GitHub Actions tests every push. See [releasing](docs/releasing.md).
 

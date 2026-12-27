@@ -5,7 +5,9 @@
 
 `Build` makes the packages, tests them, creates the release and sends the packages to both stores. The stores review the version and then publish it by themselves.
 
-A store is skipped until its keys are added. The very first version is uploaded to the stores by hand: download both packages from the release page.
+A store is skipped until its keys are added. The very first version is uploaded to the stores by hand: download both `*-store.zip` packages from the release page.
+
+The release has two packages for each browser. The stores take only `*-store.zip`, with `manifest.json` at the top. The other one holds a folder, to unpack and load in `chrome://extensions` with developer mode on.
 
 If a store refuses the package, fix the cause and raise the version: a release with the same tag cannot be created again.
 

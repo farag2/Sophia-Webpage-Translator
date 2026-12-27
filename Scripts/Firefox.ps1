@@ -1,6 +1,6 @@
 <#
 	.SYNOPSIS
-	Send dist\*-firefox.zip to addons.mozilla.org as a new version
+	Send dist\*-firefox-store.zip to addons.mozilla.org as a new version
 
 	.DESCRIPTION
 	The first version has to be submitted by hand.
@@ -19,7 +19,7 @@ if (-not $env:AMO_KEY -or -not $env:AMO_SECRET)
 
 $API     = "https://addons.mozilla.org/api/v5/addons"
 $Root    = Split-Path -Path $PSScriptRoot
-$Package = Get-Item -Path "$Root\dist\*-firefox.zip"
+$Package = Get-Item -Path "$Root\dist\*-firefox-store.zip"
 $ID      = (Get-Content -Path "$Root\manifests\firefox.json" -Raw | ConvertFrom-Json).browser_specific_settings.gecko.id
 
 function ConvertTo-Base64Url

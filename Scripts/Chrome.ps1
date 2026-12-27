@@ -1,6 +1,6 @@
 <#
 	.SYNOPSIS
-	Send dist\*-chrome.zip to the Chrome Web Store as a new version
+	Send dist\*-chrome-store.zip to the Chrome Web Store as a new version
 
 	.DESCRIPTION
 	The first version has to be submitted by hand.
@@ -19,7 +19,7 @@ if (-not $env:CHROME_PUBLISHER_ID -or -not $env:CHROME_ITEM_ID -or -not $env:CHR
 
 $API     = "https://chromewebstore.googleapis.com"
 $Root    = Split-Path -Path $PSScriptRoot
-$Package = Get-Item -Path "$Root\dist\*-chrome.zip"
+$Package = Get-Item -Path "$Root\dist\*-chrome-store.zip"
 $Item    = "publishers/$env:CHROME_PUBLISHER_ID/items/$env:CHROME_ITEM_ID"
 $Account = $env:CHROME_SERVICE_ACCOUNT | ConvertFrom-Json
 
