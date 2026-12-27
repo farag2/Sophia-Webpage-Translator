@@ -7,7 +7,7 @@
   "default_locale": "en",
   "browser_specific_settings": {
     "gecko": {
-      "id": "sophia-translator@sophia.team",
+      "id": "sophia-webpage-translator@sophia.team",
       "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": ["websiteContent"]
