@@ -1,4 +1,4 @@
-# Privacy policy of Sophia Translator
+# Privacy policy of Sophia Webpage Translator
 
 Last updated: 27 December 2026
 

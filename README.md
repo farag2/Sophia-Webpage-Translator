@@ -1,4 +1,4 @@
-# Sophia Translator
+# Sophia Webpage Translator
 
 A Firefox and Chrome extension that translates web pages in place with Google Translate or DeepL. Text is sent and translated part by part, shortly before you scroll to it.
 

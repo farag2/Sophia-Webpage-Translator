@@ -1,7 +1,7 @@
 {
   "extName": {
-    "message": "Sophia Translator",
-    "description": "Name in the stores and in the list of extensions, up to 50 characters. Keep \"Sophia Translator\". Words after it are optional."
+    "message": "Sophia Webpage Translator",
+    "description": "Name in the stores and in the list of extensions, up to 50 characters. Keep \"Sophia Webpage Translator\". Words after it are optional."
   },
   "extShortName": {
     "message": "Sophia Translator",
