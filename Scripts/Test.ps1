@@ -1,9 +1,9 @@
 <#
 	.SYNOPSIS
-	Check the Firefox package with the Mozilla linter and test the extension in Chrome, Firefox and Firefox ESR
+	Test the extension in Chrome, Firefox and Firefox ESR
 
 	.DESCRIPTION
-	Run build.ps1 first. Needs Node.js.
+	Run build.ps1 first.
 	The latest browsers are downloaded to the browsers folder. Delete the folder to update them.
 
 	.EXAMPLE
@@ -14,14 +14,6 @@ $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 $Root = Split-Path -Path $PSScriptRoot
 $Browsers = Join-Path -Path $Root -ChildPath "browsers"
-
-# Get the latest addons-linter, the same one addons.mozilla.org checks packages with
-# https://github.com/mozilla/addons-linter
-npx --yes addons-linter@latest (Get-Item -Path "$Root\dist\*-firefox-store.zip").FullName
-if ($LASTEXITCODE -ne 0)
-{
-	throw "The Mozilla linter has found errors"
-}
 
 New-Item -Path $Browsers -ItemType Directory -Force | Out-Null
 

@@ -43,6 +43,16 @@ jobs:
         run: |
           . "Scripts\Test.ps1"
 
+      # The package is only validated here, as every upload to addons.mozilla.org is: no version is created.
+      # A package that would be refused must not get a release
+      - name: Check with addons.mozilla.org
+        if: env.FIREFOX == 'true'
+        env:
+          AMO_KEY: ${{ secrets.AMO_KEY }}
+          AMO_SECRET: ${{ secrets.AMO_SECRET }}
+        run: |
+          . "Scripts\Firefox.ps1" -Check
+
       - name: Uploading
         id: release
         env:

@@ -54,7 +54,7 @@ GitHub Actions tests every push. See [releasing](docs/releasing.md).
 
 ## Tests
 
-The tests run the built extension in Chrome, Firefox and Firefox ESR against a local page and stand-ins for Google and DeepL. They need PowerShell 7.4 and Node.js. The latest browsers are downloaded to the `browsers` folder:
+The tests run the built extension in Chrome, Firefox and Firefox ESR against a local page and stand-ins for Google and DeepL. They need PowerShell 7.4. The latest browsers are downloaded to the `browsers` folder:
 
 ```powershell
 .\Scripts\Test.ps1

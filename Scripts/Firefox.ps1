@@ -6,10 +6,26 @@
 	The first version has to be submitted by hand.
 	AMO_KEY and AMO_SECRET are at https://addons.mozilla.org/developers/addon/api/key/
 
+	.PARAMETER Check
+	Only let addons.mozilla.org validate the package, with the linter it checks every upload with.
+	No version is created: an upload becomes a version only by a request of its own
+
+	.EXAMPLE
+	.\Scripts\Firefox.ps1 -Check
+
+	.EXAMPLE
+	.\Scripts\Firefox.ps1
+
 	.LINK
 	https://mozilla.github.io/addons-server/topics/api/addons.html
 #>
 #Requires -Version 7.4
+param
+(
+	[switch]
+	$Check
+)
+
 $ErrorActionPreference = "Stop"
 
 if (-not $env:AMO_KEY -or -not $env:AMO_SECRET)
@@ -73,6 +89,18 @@ while (-not $Upload.processed)
 if (-not $Upload.valid)
 {
 	throw "The package did not pass validation: $($Upload.validation | ConvertTo-Json -Depth 10)"
+}
+
+if ($Check)
+{
+	# Warnings do not stop a version, but the reviewer sees them
+	foreach ($Message in $Upload.validation.messages)
+	{
+		Write-Warning -Message "$($Message.type): $($Message.message) $($Message.file)"
+	}
+	Write-Verbose -Message "The package has passed the validation of addons.mozilla.org" -Verbose
+
+	return
 }
 
 $Parameters = @{

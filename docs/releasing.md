@@ -3,13 +3,13 @@
 1. Raise `version` in `manifests/firefox.json` and `manifests/chrome.json`. The numbers must match.
 2. In Actions, run `Build` with this version as the release tag, such as `1.0.1`.
 
-`Build` makes the packages, tests them, creates the release and sends the packages to both stores. The stores review the version and then publish it by themselves.
+`Build` makes the packages, tests them, has addons.mozilla.org validate the Firefox package, creates the release and sends the packages to both stores. The stores review the version and then publish it by themselves.
 
 A store is skipped until its keys are added. The very first version is uploaded to the stores by hand: download both `*-store.zip` packages from the release page.
 
 The release has two packages for each browser. The stores take only `*-store.zip`, with `manifest.json` at the top. The other one holds a folder, to unpack and load in `chrome://extensions` with developer mode on.
 
-If a store refuses the package, fix the cause and raise the version: a release with the same tag cannot be created again.
+If addons.mozilla.org finds errors in the package, no release is created: fix them and run `Build` again. If a store refuses the package later, fix the cause and raise the version: a release with the same tag cannot be created again.
 
 `Test` runs by itself on every push to `main` and on pull requests.
 
