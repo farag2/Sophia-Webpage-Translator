@@ -1,7 +1,7 @@
 import { api, t } from "../lib/api.js";
 import { hasConsent, openConsentPage } from "../lib/consent.js";
 import { normalizeLanguage } from "../lib/languages.js";
-import { loadSettings, siteMatches, siteOf } from "../lib/settings.js";
+import { isPrivateSite, loadSettings, siteMatches, siteOf } from "../lib/settings.js";
 import { TranslateError, translate } from "./services.js";
 
 const CONTENT_FILES = ["content/segments.js", "content/translator.js", "content/selection.js"];
@@ -153,7 +153,9 @@ async function autoTranslate(tabId, tab) {
 
   if (sameSite && settings.followLinks) return startPage(tab, previous, true);
   if (siteMatches(site, settings.alwaysSites)) return startPage(tab, {}, true);
-  if (!settings.alwaysLanguages.length) return;
+  // A language says nothing about whose page it is. A router, a company site or a page on this computer
+  // is translated only when the user asks for it or has listed the site.
+  if (!settings.alwaysLanguages.length || isPrivateSite(site)) return;
 
   try {
     await inject(tabId, {});

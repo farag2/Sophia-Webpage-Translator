@@ -98,6 +98,28 @@ export function siteOf(url) {
   }
 }
 
+const PRIVATE_NAMES = /(^|\.)(localhost|local|localdomain|internal|intranet|lan|home|corp|test|home\.arpa)$/;
+const privateV4 = ([a, b]) =>
+  a === 0 || a === 10 || a === 127 || (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254) ||
+  (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
+
+/**
+ * Whether a site is on this computer or on a home or company network rather than on the internet.
+ * Takes the name as siteOf gives it. A public name that points at such an address cannot be told from here.
+ */
+export function isPrivateSite(site) {
+  const host = site.toLowerCase().replace(/\.$/, "");
+  if (host.startsWith("[")) {
+    const address = host.slice(1, -1);
+    // An IPv4 address written as IPv6 ends in its four bytes as two groups.
+    const mapped = /^::ffff:([\da-f]{1,4}):([\da-f]{1,4})$/.exec(address);
+    if (mapped) return privateV4([parseInt(mapped[1], 16) >> 8, parseInt(mapped[1], 16) & 255]);
+    return address === "::" || address === "::1" || /^f[cd]|^fe[89ab]/.test(address);
+  }
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) return privateV4(host.split(".").map(Number));
+  return !host.includes(".") || PRIVATE_NAMES.test(host);
+}
+
 export const siteMatches = (site, rules) =>
   !!site && rules.some((rule) => site === rule || site.endsWith(`.${rule}`));
 

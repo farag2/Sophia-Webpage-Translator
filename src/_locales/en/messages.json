@@ -222,7 +222,7 @@
     "description": "Heading above a list. Pages in these languages are translated without a click."
   },
   "alwaysLanguagesHint": {
-    "message": "Works on sites the extension has access to. The language is detected on your computer."
+    "message": "Works on sites the extension has access to, except those on your computer and local network. The language is detected on your computer."
   },
   "neverLanguagesTitle": {
     "message": "Never translate these languages",

@@ -14,6 +14,10 @@
 #>
 #Requires -Version 7.4
 
+# A name that both browsers resolve to this computer. The local site answers under it too,
+# so that it can stand for a site on the internet: 127.0.0.1 and localhost are not treated as one
+$PublicName = "translator-test.example"
+
 $Browser = @{
 	Kind      = $null
 	Process   = $null
@@ -181,6 +185,7 @@ function Start-Chrome
 		"--lang=en-US"
 		# Otherwise Chrome started by an administrator restarts itself and loses the profile
 		"--do-not-de-elevate"
+		"--host-resolver-rules=MAP $PublicName 127.0.0.1"
 		"--load-extension=$Package,$PSScriptRoot\helper"
 		"--disable-extensions-except=$Package,$PSScriptRoot\helper"
 		"about:blank"
@@ -366,6 +371,9 @@ function Start-Firefox
 		"browser.aboutwelcome.enabled"                  = $false
 		"browser.startup.homepage_override.mstone"      = "ignore"
 		"intl.accept_languages"                         = "en-US"
+		"network.dns.localDomains"                      = $PublicName
+		# The local site has no HTTPS
+		"dom.security.https_first"                      = $false
 		# Only ESR, Developer Edition and Nightly obey it, see Install-FirefoxPackage
 		"xpinstall.signatures.required"                 = $false
 	}

@@ -23,7 +23,7 @@ The developer receives nothing. There are no analytics, ads or servers of our ow
 
 ## When it is sent
 
-Only from pages you translate yourself, from sites and languages you chose to always translate, and from pages you open by following links on a site you are translating. You can turn the last one off. The language of a page is detected on your computer.
+Only from pages you translate yourself, from sites and languages you chose to always translate, and from pages you open by following links on a site you are translating. You can turn the last one off. The language of a page is detected on your computer. Pages on your computer and local network are not translated because of their language: only when you ask, or when you listed the site.
 
 ## What is stored
 

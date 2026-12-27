@@ -44,6 +44,8 @@ function Start-Site
 		Url      = "http://127.0.0.1:$Port"
 		# The same pages as another site
 		Other    = "http://localhost:$Port"
+		# The same pages as a site on the internet: a prefix with an IP address takes requests for any name
+		Public   = "http://$($PublicName):$Port"
 		Folder   = $PSScriptRoot
 		Listener = [Net.HttpListener]::new()
 		Requests = [Collections.Concurrent.ConcurrentQueue[object]]::new()
@@ -55,6 +57,8 @@ function Start-Site
 	})
 	$Site.Listener.Prefixes.Add("$($Site.Url)/")
 	$Site.Listener.Prefixes.Add("$($Site.Other)/")
+	# Firefox goes to the public name over IPv6
+	$Site.Listener.Prefixes.Add("http://[::1]:$Port/")
 	$Site.Listener.Start()
 	Start-ThreadJob -FilePath "$PSScriptRoot\Server.ps1" -ArgumentList $Site | Out-Null
 
@@ -425,8 +429,15 @@ try
 	Test-Case "keeps translating within the site" {(Invoke-Page "return document.body.textContent").Contains("NOTHING SPECIAL")}
 	Stop-Translation | Out-Null
 	Invoke-Extension "await api.storage.session.clear(); await api.storage.sync.set({ alwaysLanguages: ['en'] })"
-	Open-Page -Url "$($Site.Url)/page.html"
+	Open-Page -Url "$($Site.Public)/page.html"
 	Test-Case "always translate a language" {Test-Text heading "WELCOME TO THE TEST"}
+	Invoke-Extension "await api.storage.session.clear()"
+	$Site.Requests.Clear()
+	Open-Page -Url "$($Site.Url)/page.html"
+	Start-Sleep -Seconds 1
+	Test-Case "always translate a language: not a site on this computer or local network" {
+		(Test-Text heading "Welcome to the test") -and $Site.Requests.Count -eq 0
+	}
 	Invoke-Extension "await api.storage.session.clear(); await api.storage.sync.set({ alwaysLanguages: [], alwaysSites: ['127.0.0.1'] })"
 	Open-Page -Url "$($Site.Url)/second.html"
 	Test-Case "always translate a site" {Test-Text second "SECOND PAGE TEXT"}

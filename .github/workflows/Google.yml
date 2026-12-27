@@ -1,0 +1,22 @@
+name: Google
+
+# The tests talk to a stand-in. This asks the real Google Translate once a day,
+# to learn that translation without a key has stopped working before the users do
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * *"
+
+jobs:
+  Google:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@main
+
+      - name: Check Google Translate
+        run: |
+          . "Scripts\Google.ps1"
