@@ -518,20 +518,13 @@ try
 	#region Google without a key stops answering
 	$Site.Refused = "gtx"
 	$Site.Requests.Clear()
-	Open-Page -Url "$($Site.Url)/fresh-quinces.html"
-	Start-Translation | Out-Null
-	Test-Case "Google refuses the extension: it comes under another name" {
-		(Test-Text heading "FRESH TEXT ABOUT QUINCES") -and (Test-Same (Get-Request -1).Client "dict-chrome-ex")
-	}
-	$Site.Requests.Clear()
-	Open-Page -Url "$($Site.Url)/fresh-guavas.html"
-	Test-Case "Google refuses the extension: the refused name is not tried again" {
-		(Test-Text heading "FRESH TEXT ABOUT GUAVAS") -and -not ($Site.Requests | Where-Object -FilterScript {$_.Client -ceq "gtx"})
-	}
-	$Site.Refused = "gtx dict-chrome-ex"
 	Open-Page -Url "$($Site.Url)/fresh-lychees.html"
 	Start-Translation | Out-Null
-	Test-Case "Google refuses every name: the error says what to do" {Test-Same (Get-Problem) "unavailable"}
+	Test-Case "Google refuses the extension: the error says what to do" {Test-Same (Get-Problem) "unavailable"}
+	Start-Sleep -Milliseconds 500
+	Test-Case "Google refuses the extension: it does not ask again or under another name" {
+		$Site.Requests.Count -le 3 -and -not ($Site.Requests | Where-Object -FilterScript {$_.Client -cne "gtx"})
+	}
 	$Site.Refused = ""
 	Stop-Translation | Out-Null
 	#endregion Google without a key stops answering

@@ -1,6 +1,6 @@
 # Privacy policy of Sophia Translator
 
-Last updated: 26 December 2026
+Last updated: 27 December 2026
 
 ## What is sent, and where
 
@@ -30,6 +30,7 @@ Only from pages you translate yourself, from sites and languages you chose to al
 - Settings, including the lists of sites and languages, are kept in the browser's storage and may be synchronised by your browser if you use its sync.
 - API keys are stored only in this browser and are not synchronised.
 - Translations are kept in memory until the browser unloads them and are never written to disk.
+- When the extension is updated, the names of the sites in the tabs being translated are kept for up to a minute, so that the new version can go on translating them, and then removed.
 
 Removing the extension removes its data.
 

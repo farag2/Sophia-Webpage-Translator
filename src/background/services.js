@@ -65,28 +65,10 @@ async function request(url, init) {
   return response;
 }
 
-// Translation without a key is not a public API: Google answers the programs it knows by name
-// and may stop answering one of them. Then the next name is tried, until the browser is restarted.
-const FREE_CLIENTS = ["gtx", "dict-chrome-ex"];
-let freeClient = 0;
-
+// Translation without a key is not a public API and Google may stop answering.
+// The user is then told to try later or to use their own key: see error_unavailable.
 async function requestFree(items, source, target) {
-  for (;;) {
-    const index = freeClient;
-    try {
-      return await askFree(FREE_CLIENTS[index], items, source, target);
-    } catch (error) {
-      if (error.code !== "unavailable") throw error;
-      if (freeClient === index) {
-        if (index + 1 >= FREE_CLIENTS.length) throw error;
-        freeClient++;
-      }
-    }
-  }
-}
-
-async function askFree(client, items, source, target) {
-  const query = new URLSearchParams({ client, sl: source, tl: target, format: "html" });
+  const query = new URLSearchParams({ client: "gtx", sl: source, tl: target, format: "html" });
   const body = new URLSearchParams();
   for (const item of items) body.append("q", item);
   const response = await request(`${FREE_URL}?${query}`, { body });

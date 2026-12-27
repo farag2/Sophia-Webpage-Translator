@@ -304,7 +304,7 @@
     "message": "Along with the text the service receives the two languages, your IP address, the usual technical headers of your browser and your API key, if you use one."
   },
   "privacyStored": {
-    "message": "Settings are kept in the browser and may be synchronised by it. API keys stay in this browser and are not synchronised. Translations are kept in memory and never written to disk. Removing the extension removes its data."
+    "message": "Settings are kept in the browser and may be synchronised by it. API keys stay in this browser and are not synchronised. Translations are kept in memory and never written to disk. During an update of the extension the names of the sites being translated are kept for a moment, to go on translating them. Removing the extension removes its data."
   },
   "privacyLimited": {
     "message": "The text is used only for the translation you asked for. It is not sold, not used for advertising and not read by people on our side."
