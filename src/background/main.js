@@ -20,7 +20,7 @@ api.runtime.onInstalled.addListener(async ({ reason }) => {
 // Requests from an extension carry "Origin: moz-extension://<id unique to this browser>",
 // which would let the server recognise the user. Drop the header from our own requests:
 // tabId -1 means "not made by a tab", so requests of web pages are never touched.
-api.declarativeNetRequest
+const originRule = api.declarativeNetRequest
   .updateSessionRules({
     removeRuleIds: [1],
     addRules: [
@@ -192,6 +192,7 @@ api.commands?.onCommand.addListener(async (command, commandTab) => {
 const handlers = {
   async translate({ items, source, target }) {
     if (!(await hasConsent())) throw new TranslateError("consent", false);
+    await originRule; // a request made right after the browser starts must not get ahead of the rule
     const { provider } = await loadSettings();
     const from = source === "auto" ? "auto" : normalizeLanguage(source) || "auto";
     return { results: await translate(items, { source: from, target, provider }) };

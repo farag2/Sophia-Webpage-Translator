@@ -303,8 +303,8 @@
     "message": "The translation service does not support this language."
   },
   "error_access": {
-    "message": "The extension has no access to DeepL. Press “Check the key” in the settings and allow it.",
-    "description": "The quoted words are the button checkKey, translate both the same way."
+    "message": "The extension has no access to the translation service. Choose the service again in the settings and allow it.",
+    "description": "The browser does not let the extension reach Google or DeepL. In the settings the user clicks the service once more and the browser asks for access."
   },
   "error_rate": {
     "message": "The translation service is limiting requests. Try again later or use your own API key in the settings."

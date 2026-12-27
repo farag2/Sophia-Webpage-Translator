@@ -42,6 +42,8 @@ function Start-Site
 
 	$Site = [hashtable]::Synchronized(@{
 		Url      = "http://127.0.0.1:$Port"
+		# The same pages as another site
+		Other    = "http://localhost:$Port"
 		Folder   = $PSScriptRoot
 		Listener = [Net.HttpListener]::new()
 		Requests = [Collections.Concurrent.ConcurrentQueue[object]]::new()
@@ -50,6 +52,7 @@ function Start-Site
 		Limited  = 0
 	})
 	$Site.Listener.Prefixes.Add("$($Site.Url)/")
+	$Site.Listener.Prefixes.Add("$($Site.Other)/")
 	$Site.Listener.Start()
 	Start-ThreadJob -FilePath "$PSScriptRoot\Server.ps1" -ArgumentList $Site | Out-Null
 
@@ -462,11 +465,64 @@ try
 	Test-Case "after an error: moving within the page tries again" {(Get-Sent).Contains("figs")}
 	Test-Case "after an error: the page waits again" {Test-Same (Get-Problem) "key"}
 	$Site.Requests.Clear()
-	Open-Page -Url "$($Site.Url)/slow.html"
-	Test-Case "after an error: the next page is translated" {(Get-Sent).Contains("Slow page text")}
+	Open-Page -Url "$($Site.Url)/slow-melons.html"
+	Test-Case "after an error: the next page is translated" {(Get-Sent).Contains("melons")}
 	Start-Sleep -Milliseconds 500
 	Test-Case "after an error: leaving does not send the page again" {-not (Get-Sent).Contains("figs")}
 	#endregion After an error
+
+	#region Leaving for another site
+	Invoke-Extension "await api.storage.session.clear(); await api.storage.sync.set({ provider: 'free', alwaysSites: ['localhost'] })"
+	Open-Page -Url "$($Site.Url)/fresh-limes.html"
+	Start-Sleep -Milliseconds 500
+	$Site.Requests.Clear()
+	Open-Page -Url "$($Site.Other)/slow-peaches.html"
+	Test-Case "another site: its page is translated" {Test-Text heading "FRESH TEXT ABOUT PEACHES"}
+	Start-Sleep -Milliseconds 500
+	Test-Case "another site: the page left behind is not sent" {-not (Get-Sent).Contains("limes")}
+	#endregion Leaving for another site
+
+	#region Text page
+	Invoke-Extension "setTimeout(() => location.assign('/text/text.html'), 0)" | Out-Null
+	Start-Sleep -Seconds 1
+	$Site.Requests.Clear()
+	Invoke-Extension "document.getElementById('input').value = Array.from({ length: 70 }, (_, i) => 'Line ' + i + ' ' + 'word '.repeat(100)).join('\n\n');
+		document.getElementById('translate').click()"
+	Test-Case "text page: all lines are translated in place" {
+		Invoke-Extension "const lines = document.getElementById('output').value.split('\n'); return lines.length === 139 && lines[0].startsWith('LINE 0 WORD') && lines[1] === '' && lines[138].startsWith('LINE 69 WORD')"
+	}
+	Test-Case "text page: a long text goes in parts" {$Site.Requests.Count -ge 2 -and -not ($Site.Requests | Where-Object -FilterScript {($_.Texts -join "").Length -gt 20000})}
+	#endregion Text page
+
+	#region The extension is updated
+	# Chrome leaves the old script in the page, Firefox removes it
+	if ($Kind -eq "chrome")
+	{
+		Open-Page -Url "$($Site.Url)/page.html"
+		Start-Translation | Out-Null
+		Test-Case "update: the page is translated" {Test-Text heading "WELCOME TO THE TEST"}
+		Restart-Extension
+		Invoke-Page "document.getElementById('spa').innerHTML = '<p>Loaded later</p>'"
+		Test-Case "update: the page does not freeze and gets the original back" {Test-Text heading "Welcome to the test"}
+		Start-Translation | Out-Null
+		Test-Case "update: the page is translated again" {(Test-Text heading "WELCOME TO THE TEST") -and (Test-Text spa "LOADED LATER")}
+		Stop-Translation | Out-Null
+		Test-Case "update: the original comes back" {(Test-Text heading "Welcome to the test") -and (Test-Text spa "Loaded later")}
+	}
+	#endregion The extension is updated
+
+	#region Access taken away
+	# Firefox lets the user take away access to the translation service, Chrome does not
+	if ($Kind -eq "firefox")
+	{
+		Invoke-Extension "await api.permissions.remove({ origins: ['*://*/*'] })" | Out-Null
+		$Site.Requests.Clear()
+		Test-Case "without access: the error is shown" {
+			Test-Same (Invoke-Extension "return (await api.runtime.sendMessage({ type: 'translate', items: ['Hello again'], source: 'en', target: 'es' })).error") "access"
+		}
+		Test-Case "without access: nothing is sent" {$Site.Requests.Count -eq 0}
+	}
+	#endregion Access taken away
 }
 catch
 {

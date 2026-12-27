@@ -1,7 +1,7 @@
 import { api, localizePage, t } from "../lib/api.js";
 import { languageList, languageName } from "../lib/languages.js";
 import {
-  ALL_SITES, DEEPL_HOSTS, hasAccess, loadKey, loadSettings, saveKey, saveSettings, showService,
+  ALL_SITES, SERVICE_HOSTS, hasAccess, loadKey, loadSettings, saveKey, saveSettings, showService,
 } from "../lib/settings.js";
 
 const $ = (id) => document.getElementById(id);
@@ -95,7 +95,8 @@ await showAccess();
 
 // ---------------------------------------------------------------- translation service
 
-const requestDeepl = () => api.permissions.request({ origins: DEEPL_HOSTS }).catch(() => false);
+// The browser asks only when the access is missing: DeepL at first, or any service the user took it from.
+const requestAccess = (provider) => api.permissions.request({ origins: SERVICE_HOSTS[provider] }).catch(() => false);
 
 async function showProvider() {
   const { provider } = settings;
@@ -111,7 +112,7 @@ async function showProvider() {
 for (const radio of document.querySelectorAll("[name=provider]")) {
   radio.addEventListener("click", async () => {
     // The question about access has to come right from the click.
-    if (radio.value === "deepl" && !(await requestDeepl())) return showProvider();
+    if (!(await requestAccess(radio.value))) return showProvider();
     await update({ provider: radio.value });
     await showProvider();
   });
@@ -120,7 +121,7 @@ await showProvider();
 
 $("key").addEventListener("change", () => saveKey(settings.provider, $("key").value.trim()));
 $("check").addEventListener("click", async () => {
-  if (settings.provider === "deepl") await requestDeepl();
+  await requestAccess(settings.provider);
   await saveKey(settings.provider, $("key").value.trim());
   $("check-result").className = "dim";
   $("check-result").textContent = t("statusTranslating");

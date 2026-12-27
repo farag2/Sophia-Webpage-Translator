@@ -25,6 +25,8 @@ $Browser = @{
 	# The tab under test and the page of the extension. Chrome: sessions. Firefox: window handles
 	Page      = $null
 	Extension = $null
+	# Chrome: address of the helper extension, see Restart-Extension
+	Helper    = $null
 }
 
 function Start-BrowserProcess
@@ -176,8 +178,8 @@ function Start-Chrome
 		"--lang=en-US"
 		# Otherwise Chrome started by an administrator restarts itself and loses the profile
 		"--do-not-de-elevate"
-		"--load-extension=$Package"
-		"--disable-extensions-except=$Package"
+		"--load-extension=$Package,$PSScriptRoot\helper"
+		"--disable-extensions-except=$Package,$PSScriptRoot\helper"
 		"about:blank"
 	)
 
@@ -210,8 +212,30 @@ function Start-Chrome
 		$Worker = (Invoke-Chrome -Method Target.getTargets).targetInfos | Where-Object -FilterScript {$_.type -eq "service_worker" -and $_.url.EndsWith("/background/main.js")} | Select-Object -First 1
 	}
 
+	$Helper = (Invoke-Chrome -Method Target.getTargets).targetInfos | Where-Object -FilterScript {$_.url.EndsWith("/worker.js")} | Select-Object -First 1
+	$Browser.Helper = $Helper.url -replace "/worker\.js$"
 	$Browser.Extension = Open-ChromeTab -Url $Worker.url.Replace("/background/main.js", "/options/options.html")
 	$Browser.Page = Open-ChromeTab -Url $Url
+}
+
+# Turn the extension off and on, as an update does: the scripts in the pages lose their extension.
+# Chrome only. The page of the extension is opened again
+function Restart-Extension
+{
+	$Url = Invoke-ChromeScript -Session $Browser.Extension -Code "location.origin + '/options/options.html'"
+	$Targets = (Invoke-Chrome -Method Target.getTargets).targetInfos
+	$Page = $Targets | Where-Object -FilterScript {$_.type -eq "page" -and $_.url.StartsWith("http")} | Select-Object -First 1
+	$Session = Open-ChromeTab -Url "$($Browser.Helper)/page.html"
+	Invoke-ChromeScript -Session $Session -Code "(async () => {
+		const { id } = (await chrome.management.getAll()).find((extension) => extension.id !== chrome.runtime.id && extension.optionsUrl);
+		await chrome.management.setEnabled(id, false);
+		await chrome.management.setEnabled(id, true);
+	})()" | Out-Null
+
+	Start-Sleep -Seconds 1
+	$Browser.Extension = Open-ChromeTab -Url $Url
+	# Text is translated only in the tab the user is looking at
+	Invoke-Chrome -Method Target.activateTarget -Parameters @{targetId = $Page.targetId} | Out-Null
 }
 #endregion Chrome
 

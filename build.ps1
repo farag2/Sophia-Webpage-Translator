@@ -55,6 +55,9 @@ if ($Problems)
 	throw "Check the translations:`n$($Problems -join "`n")"
 }
 
+# Packages of other versions would be sent to the stores along with the new ones
+Remove-Item (Join-Path $Dist "sophia-translator-*.zip") -ErrorAction Ignore
+
 foreach ($Browser in "firefox", "chrome")
 {
 	$Folder = Join-Path $Dist $Browser
@@ -68,10 +71,6 @@ foreach ($Browser in "firefox", "chrome")
 	Copy-Item (Join-Path $PSScriptRoot "LICENSE") $Folder
 
 	$Package = Join-Path $Dist "sophia-translator-$($Versions[0])-$Browser.zip"
-	if (Test-Path $Package)
-	{
-		Remove-Item $Package
-	}
 	[System.IO.Compression.ZipFile]::CreateFromDirectory($Folder, $Package)
 	Write-Output $Package
 }

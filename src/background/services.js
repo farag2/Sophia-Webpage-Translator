@@ -1,5 +1,5 @@
 import { normalizeLanguage } from "../lib/languages.js";
-import { DEEPL_HOSTS, hasAccess, loadKey } from "../lib/settings.js";
+import { hasAccess, loadKey } from "../lib/settings.js";
 
 const FREE_URL = "https://translate.googleapis.com/translate_a/t";
 const CLOUD_URL = "https://translation.googleapis.com/language/translate/v2";
@@ -44,6 +44,10 @@ async function withSlot(task) {
 }
 
 async function request(url, init) {
+  // Without access to the host the request would still go out, but with the Origin header
+  // that the rule in main.js removes. Firefox lets the user take the access away.
+  const { protocol, hostname } = new URL(url);
+  if (!(await hasAccess(`${protocol}//${hostname}/*`))) throw new TranslateError("access", false);
   let response;
   try {
     response = await fetch(url, {
@@ -95,7 +99,8 @@ async function requestCloud(items, source, target) {
     const reasons = JSON.stringify(data.error || "");
     if (/rateLimitExceeded|RATE_LIMIT/i.test(reasons)) throw new TranslateError("rate", true, detail);
     if (/dailyLimitExceeded|quota/i.test(reasons)) throw new TranslateError("quota", false, detail);
-    if ([400, 401, 403].includes(response.status)) throw new TranslateError("key", false, detail);
+    if (/API.?key/i.test(reasons) || [401, 403].includes(response.status)) throw new TranslateError("key", false, detail);
+    if (response.status === 400 && /Invalid Value|language/i.test(detail)) throw new TranslateError("language", false, detail);
     throw new TranslateError("service", response.status >= 500, detail);
   }
   return (data.data?.translations || []).map((entry) => ({
@@ -114,7 +119,6 @@ const DEEPL_SOURCES = { "pt-PT": "PT", "zh-CN": "ZH", "zh-TW": "ZH", no: "NB", i
 async function requestDeepl(items, source, target) {
   const key = await loadKey("deepl");
   if (!key) throw new TranslateError("key", false);
-  if (!(await hasAccess(...DEEPL_HOSTS))) throw new TranslateError("access", false);
   const payload = {
     text: items,
     target_lang: DEEPL_TARGETS[target] || target.toUpperCase(),

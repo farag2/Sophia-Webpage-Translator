@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Test helper",
+  "description": "Turns Sophia Translator off and on, as an update does. See Restart-Extension in Browsers.ps1.",
+  "version": "1.0",
+  "permissions": ["management"],
+  "background": { "service_worker": "worker.js" }
+}

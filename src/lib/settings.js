@@ -28,8 +28,13 @@ export const saveSettings = (patch) => api.storage.sync.set(patch);
 export const loadKey = async (provider) => (await api.storage.local.get({ [`${provider}Key`]: "" }))[`${provider}Key`];
 export const saveKey = (provider, key) => api.storage.local.set({ [`${provider}Key`]: key });
 
-// Asked for only when the user picks DeepL.
-export const DEEPL_HOSTS = ["https://api-free.deepl.com/*", "https://api.deepl.com/*"];
+// Where each service lives. DeepL is asked for only when the user picks it,
+// and Firefox lets the user take away access to any of them.
+export const SERVICE_HOSTS = {
+  free: ["https://translate.googleapis.com/*"],
+  cloud: ["https://translation.googleapis.com/*"],
+  deepl: ["https://api-free.deepl.com/*", "https://api.deepl.com/*"],
+};
 
 /** Point the "Powered by" link at the service in use. */
 export function showService(link, provider) {

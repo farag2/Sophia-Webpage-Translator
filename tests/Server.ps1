@@ -26,7 +26,6 @@ $Pages = @{
 	"/frame.html"  = "<!doctype html><title>f</title><p id=f>Text in a frame</p>"
 	"/second.html" = "<!doctype html><html lang=en><title>Second title</title><p id=second>Second page text"
 	"/empty.html"  = "<!doctype html><html lang=en><title>Empty</title><p>Nothing special"
-	"/slow.html"   = "<!doctype html><html lang=en><title>Slow</title><p>Slow page text"
 }
 
 function Get-Language
@@ -86,18 +85,19 @@ function Send-Page
 	{
 		Send-Reply -Status 200 -Body ([IO.File]::ReadAllText("$($Site.Folder)\page.html"))
 	}
-	elseif ($Path -match "^/fresh-(.+)\.html$")
+	elseif ($Path -match "^/(?:fresh|slow)-(.+)\.html$")
 	{
+		if ($Path.StartsWith("/slow-"))
+		{
+			# The previous page stays in the tab in the meantime
+			Start-Sleep -Milliseconds 500
+		}
+
 		# Text that no cache has seen
 		Send-Reply -Status 200 -Body "<!doctype html><html lang=en><title>Fresh $($Matches[1])</title><p id=heading>Fresh text about $($Matches[1])"
 	}
 	elseif ($Pages.ContainsKey($Path))
 	{
-		if ($Path -eq "/slow.html")
-		{
-			# The previous page stays in the tab in the meantime
-			Start-Sleep -Milliseconds 500
-		}
 		Send-Reply -Status 200 -Body $Pages[$Path]
 	}
 	else

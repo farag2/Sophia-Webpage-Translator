@@ -25,9 +25,13 @@ async function run() {
   const lines = text.split("\n");
   const items = lines.filter((line) => line.trim()).map((line) => escapeHtml(line.trim()));
   const results = [];
-  for (let i = 0; i < items.length; i += 60) {
+  // Up to 60 lines or about 20 000 characters in a request: the services with a key limit its size.
+  for (let i = 0, end = 0; i < items.length; i = end) {
+    let size = 0;
+    do size += items[end++].length;
+    while (end < items.length && end - i < 60 && size + items[end].length <= 20_000);
     const answer = await api.runtime.sendMessage({
-      type: "translate", items: items.slice(i, i + 60), source: "auto", target: $("target").value,
+      type: "translate", items: items.slice(i, end), source: "auto", target: $("target").value,
     });
     if (!answer?.results) {
       $("status").className = "error";

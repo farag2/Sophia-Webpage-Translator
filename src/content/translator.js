@@ -44,6 +44,27 @@
   const MEMORY_LIMIT = 3000;
 
   let session = null; // everything that belongs to one "translate" press
+
+  /**
+   * Chrome leaves this script in the page when the extension is updated, turned off or removed.
+   * It cannot reach the extension any more, and a new copy of the script may be working next to it.
+   */
+  const orphaned = () => {
+    try {
+      return !api.runtime?.id;
+    } catch {
+      return true;
+    }
+  };
+
+  /** Tell the extension something without waiting for an answer. */
+  const notify = (message) => {
+    try {
+      api.runtime.sendMessage(message).catch(() => {});
+    } catch {
+      // Orphaned, see above.
+    }
+  };
   let stoppedByUser = false;
   let pageLanguage = "";
 
@@ -277,7 +298,7 @@
     }
 
     frameSeen() {
-      this.later("frames", 500, () => api.runtime.sendMessage({ type: "frame-added" }).catch(() => {}));
+      this.later("frames", 500, () => notify({ type: "frame-added" }));
     }
 
     // -------------------------------------------------------------- collecting
@@ -427,7 +448,8 @@
       const wait = this.pauseUntil - Date.now();
       if (wait > 0) return this.later("pump", wait + 10, () => this.pump());
 
-      while (this.queue.length && this.requests < MAX_REQUESTS) {
+      // A request that fails at once puts its jobs back, so stop at the first error.
+      while (!this.error && this.queue.length && this.requests < MAX_REQUESTS) {
         const queue = this.queue;
         this.queue = []; // apply() may add follow-up jobs
         const { source } = queue[0];
@@ -466,7 +488,9 @@
       try {
         answer = await api.runtime.sendMessage({ type: "translate", items, source, target: this.target });
       } catch (error) {
-        answer = { error: "extension", detail: String(error) }; // reloaded or updated extension
+        // Put the original back, so that the page is as the new copy of the extension expects it.
+        if (orphaned()) return stop();
+        answer = { error: "extension", detail: String(error) };
       }
       this.requests--;
       if (this.stopped) return;
@@ -651,7 +675,7 @@
       const state = this.error ? "error" : "translated";
       if (window !== top || this.reported === state) return;
       this.reported = state;
-      api.runtime.sendMessage({ type: "page-state", state }).catch(() => {});
+      notify({ type: "page-state", state });
     }
 
     describe() {
@@ -758,7 +782,7 @@
       case "stop":
         stop();
         stoppedByUser = true;
-        if (window === top) api.runtime.sendMessage({ type: "page-state", state: "original" }).catch(() => {});
+        if (window === top) notify({ type: "page-state", state: "original" });
         break;
       case "state":
         sendResponse(session ? session.describe() : { active: false });
