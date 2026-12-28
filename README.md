@@ -1,6 +1,125 @@
+<div align="center">
+
+<img src="./src/icons/icon-128.png" alt="Sophia Webpage Translator" width="96">
+
 # Sophia Webpage Translator
 
-A Firefox and Chrome extension that translates web pages in place with Google Translate or DeepL. Text is sent and translated part by part, shortly before you scroll to it.
+Translates web pages in place with Google Translate or DeepL, part by part as you scroll
+
+<kbd>
+	<a href="https://chromewebstore.google.com/detail/sophia-webpage-translator/jblbjckecpkonmcilcmciacdfadggfkk">
+		<picture>
+			<source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/Chrome%20Web%20Store.svg?logo=chromewebstore&amp;variant=outline&amp;size=sm&amp;mode=dark">
+			<img src="https://shieldcn.dev/badge/Chrome%20Web%20Store.svg?logo=chromewebstore&amp;variant=outline&amp;size=sm&amp;mode=light" alt="Chrome Web Store">
+		</picture>
+	</a>
+</kbd>
+<kbd>
+	<a href="https://github.com/farag2/Sophia-Webpage-Translator/releases/latest">
+		<picture>
+			<source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/release/farag2/Sophia-Webpage-Translator.svg?variant=outline&amp;size=sm&amp;mode=dark">
+			<img src="https://shieldcn.dev/github/release/farag2/Sophia-Webpage-Translator.svg?variant=outline&amp;size=sm&amp;mode=light" alt="Latest release">
+		</picture>
+	</a>
+</kbd>
+<kbd>
+	<a href="https://github.com/farag2/Sophia-Webpage-Translator/actions/workflows/Test.yml">
+		<picture>
+			<source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/ci/farag2/Sophia-Webpage-Translator.svg?workflow=Test.yml&amp;label=tests&amp;variant=outline&amp;size=sm&amp;mode=dark">
+			<img src="https://shieldcn.dev/github/ci/farag2/Sophia-Webpage-Translator.svg?workflow=Test.yml&amp;label=tests&amp;variant=outline&amp;size=sm&amp;mode=light" alt="Tests">
+		</picture>
+	</a>
+</kbd>
+
+<br>
+<br>
+
+<img src="./img/page.png" alt="A page translated from Spanish into English, with the popup of the extension" width="800">
+
+</div>
+
+## Install
+
+| Browser | Version | Where |
+|---|---|---|
+| Chrome, Edge and other Chromium browsers | 125 and later | [Chrome Web Store](https://chromewebstore.google.com/detail/sophia-webpage-translator/jblbjckecpkonmcilcmciacdfadggfkk) |
+| Firefox | 140 and later, including ESR 153 | Under review at addons.mozilla.org |
+| Firefox for Android | 142 and later | Under review at addons.mozilla.org |
+
+Edge asks to allow extensions from other stores before it installs from the Chrome Web Store.
+
+### From an archive
+
+The packages are on the [releases](https://github.com/farag2/Sophia-Webpage-Translator/releases/latest) page. An extension installed this way is not updated by the browser.
+
+Chrome and other Chromium browsers:
+
+1. Download `sophia-translator-<version>-chrome.zip` and unpack it. Keep the folder: the browser loads the extension from it every time.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Press **Load unpacked** and choose the unpacked `sophia-translator-<version>-chrome` folder.
+
+Firefox:
+
+1. Download `sophia-translator-<version>-firefox-store.zip`. Do not unpack it.
+2. Open `about:debugging#/runtime/this-firefox`.
+3. Press **Load Temporary Add-on…** and choose the archive.
+
+Firefox removes such an add-on when it closes, because the regular Firefox keeps only add-ons signed by Mozilla. Firefox ESR, Developer Edition and Nightly can keep it: set `xpinstall.signatures.required` to `false` in `about:config`, rename the archive to `.xpi` and choose it in `about:addons` under the gear button, **Install Add-on From File…**.
+
+## How to use
+
+### Translate a page
+
+1. Open a page in a language you do not read.
+2. Press the button of the extension on the toolbar, then **Translate page**. In Chrome the button is under the puzzle icon until you pin it.
+3. Scroll. Text is translated shortly before it comes into view, so a long page stays fast and only what you read is sent.
+4. To see the original again, press the button and **Show original**.
+
+The same from the keyboard is `Alt+Shift+L`, and from the menu of the right mouse button it is **Translate page / show original**. The language of the page is detected by itself; both languages can be changed in the popup.
+
+For example, [deskmodder.de](https://www.deskmodder.de/blog/), a German blog about Windows, before and after:
+
+<img src="./img/deskmodder-original.png" alt="deskmodder.de in German" width="800">
+
+<img src="./img/deskmodder-translated.png" alt="deskmodder.de translated into English" width="800">
+
+### Translate selected text
+
+Select the text, press the right mouse button and choose **Translate selected text**, or press `Alt+Shift+K`. The translation appears next to the selection, and the page stays as it is.
+
+<img src="./img/selection.png" alt="The translation of a selected paragraph in a small window under it" width="800">
+
+### Translate your own text
+
+Press the button of the extension, then **Translate text**. Type or paste the text and press **Translate**.
+
+Firefox for Android has no context menu or shortcuts for extensions, so this is also the way to translate a piece of a page there.
+
+<picture>
+	<source media="(prefers-color-scheme: dark)" srcset="./img/text-dark.png">
+	<img src="./img/text.png" alt="The page where typed text is translated" width="800">
+</picture>
+
+### Translate without a click
+
+The popup has three checkboxes for the page you are on:
+
+- **Always translate** the site.
+- **Always translate pages in** the language of the page.
+- **Never translate** the site automatically.
+
+The browser then asks for access to that site, or to all sites for a language. The lists are in the settings, together with the other choices: what else to translate, and which service to use.
+
+Pages on your computer and local network are not translated because of their language, only when you ask or when you listed the site.
+
+<picture>
+	<source media="(prefers-color-scheme: dark)" srcset="./img/settings-dark.png">
+	<img src="./img/settings.png" alt="The settings of the extension" width="800">
+</picture>
+
+### Use your own key
+
+The extension works without a key. In the settings under **Translation service** you can choose the [Cloud Translation API](https://cloud.google.com/translate/docs/setup) or the [DeepL API](https://www.deepl.com/pro-api), Free or Pro, and enter your own key. The key is stored only in your browser.
 
 ## What it does
 
@@ -8,19 +127,28 @@ A Firefox and Chrome extension that translates web pages in place with Google Tr
 - Shows the original again with one click, without reloading.
 - Keeps links, bold text and `<code>` where they are and sends a paragraph to the translator as one sentence.
 - Never sends editors, form fields, code or preformatted text when it translates a page.
-- Translates selected text from the context menu or with `Alt+Shift+K`. `Alt+Shift+L` translates the page.
+- Translates selected text and text you type.
 - Can always translate a site or a language, and never translate a site or a language.
-- Works without a key. You can use your own [Cloud Translation API](https://cloud.google.com/translate/docs/setup) or [DeepL API](https://www.deepl.com/pro-api) key instead.
+- Works without a key, or with your own Google or DeepL key.
+- Follows the light or dark theme of the browser.
 
-## Browsers
+## Questions
 
-| Browser | Version |
-|---|---|
-| Firefox | 140 and later, including ESR 153 |
-| Firefox for Android | 142 and later |
-| Chrome, Edge and other Chromium browsers | 125 and later |
+**Which pages cannot be translated?**
 
-Firefox for Android has no context menu or shortcuts for extensions. To translate a piece of text there, use "Translate text" in the extension.
+The browser's own pages, such as settings and the new tab, the stores of extensions (addons.mozilla.org and the Chrome Web Store) and the built-in PDF viewer. Browsers keep every extension away from them. To translate a piece of such a page, copy it to **Translate text**.
+
+**What does the extension see?**
+
+Only the page on which you press its button, use its menu or a shortcut. Access to other sites is asked for only when you choose to always translate a site or a language.
+
+**What is sent, and where?**
+
+The text of the page goes to the service you chose, Google Translate or DeepL, and nowhere else. Page addresses, form fields and passwords are not sent, and the developer receives nothing. See the [privacy policy](PRIVACY.md).
+
+**The translation has stopped working. Why?**
+
+Without a key the extension uses the public address `translate.googleapis.com`, like many other translators. Google does not document it and may limit or close it at any time. The extension waits and tries again, then suggests using your own key. With a key it uses the documented Cloud Translation API or DeepL API. DeepL supports fewer languages than Google.
 
 ## Permissions
 
@@ -33,12 +161,6 @@ Firefox for Android has no context menu or shortcuts for extensions. To translat
 | `translate.googleapis.com`, `translation.googleapis.com` | Google Translate |
 | `api-free.deepl.com`, `api.deepl.com`, optional | Asked for only when you choose DeepL |
 | Access to other sites, optional | Asked for only when you choose to always translate a site or a language |
-
-## Translation services
-
-By default the extension uses the public address `translate.googleapis.com`, like many other translators. Google does not document it and may limit or close it at any time. If Google starts to refuse requests, the extension waits and tries again, then suggests using your own key.
-
-With your own key the extension uses the documented Cloud Translation API or DeepL API, Free or Pro. DeepL supports fewer languages than Google. Keys are stored only in your browser, and text goes only to the service you chose.
 
 ## Build
 
@@ -66,6 +188,6 @@ The texts are in `src/_locales`. English is the source, and `crowdin.yml` descri
 
 ## License
 
-[MIT](LICENSE). See also the [privacy policy](PRIVACY.md).
+[MIT](LICENSE).
 
-Google Translate is a trademark of Google LLC. DeepL is a trademark of DeepL SE. This extension is not affiliated with either company.
+Google Translate is a trademark of Google LLC. DeepL is a trademark of DeepL SE. This extension is not affiliated with either company. The screenshots of deskmodder.de show the site of its owners and are here only as an example of a translation.
