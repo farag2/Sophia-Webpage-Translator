@@ -87,7 +87,9 @@ For example, [deskmodder.de](https://www.deskmodder.de/blog/), a German blog abo
 
 Select the text, press the right mouse button and choose **Translate selected text**, or press `Alt+Shift+K`. The translation appears next to the selection, and the page stays as it is.
 
-<img src="./img/selection.png" alt="The translation of a selected paragraph in a small window under it" width="800">
+<img src="./img/selection.png" alt="The translation of a selected paragraph in a small window under it, light theme on the left and dark theme on the right" width="800">
+
+The extension follows the light or dark theme of the browser. This picture and the two below are split by a line: the light theme is on the left, the dark one on the right.
 
 ### Translate your own text
 
@@ -95,10 +97,7 @@ Press the button of the extension, then **Translate text**. Type or paste the te
 
 Firefox for Android has no context menu or shortcuts for extensions, so this is also the way to translate a piece of a page there.
 
-<picture>
-	<source media="(prefers-color-scheme: dark)" srcset="./img/text-dark.png">
-	<img src="./img/text.png" alt="The page where typed text is translated" width="800">
-</picture>
+<img src="./img/text.png" alt="The page where typed text is translated, light theme on the left and dark theme on the right" width="800">
 
 ### Translate without a click
 
@@ -112,10 +111,7 @@ The browser then asks for access to that site, or to all sites for a language. T
 
 Pages on your computer and local network are not translated because of their language, only when you ask or when you listed the site.
 
-<picture>
-	<source media="(prefers-color-scheme: dark)" srcset="./img/settings-dark.png">
-	<img src="./img/settings.png" alt="The settings of the extension" width="800">
-</picture>
+<img src="./img/settings.png" alt="The settings of the extension, light theme on the left and dark theme on the right" width="800">
 
 ### Use your own key
 
