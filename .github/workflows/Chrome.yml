@@ -1,0 +1,47 @@
+name: Publish to Chrome Web Store
+
+# Sends the Chrome package of a release to the Chrome Web Store. Run it by hand after trying the release:
+# a version cannot be taken back from the store
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag"
+        required: true
+
+jobs:
+  Publish:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      # Whether the keys are added. The keys themselves are given only to the step that needs them
+      CHROME: ${{ secrets.CHROME_SERVICE_ACCOUNT != '' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@main
+
+      - name: Check store keys
+        if: env.CHROME != 'true'
+        run: |
+          Write-Warning -Message "The keys of the Chrome Web Store are not added to the repository secrets: see docs/releasing.md."
+
+          # Exit with a non-zero status to fail the job
+          exit 1
+
+      # The same file that Build has tested
+      - name: Download the package of the release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          gh release download $env:INPUT_TAG --pattern "*-chrome-store.zip" --dir dist
+
+      - name: Publish to Chrome Web Store
+        env:
+          CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
+          CHROME_ITEM_ID: ${{ secrets.CHROME_ITEM_ID }}
+          CHROME_SERVICE_ACCOUNT: ${{ secrets.CHROME_SERVICE_ACCOUNT }}
+        run: |
+          . "Scripts\Chrome.ps1"

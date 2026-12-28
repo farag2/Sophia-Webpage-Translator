@@ -2,16 +2,16 @@
 
 1. In Actions, run `Build` with the new version as the release tag, such as `1.0.1`.
 2. Try the packages of the new release by hand.
-3. In Actions, run `Publish` with the same tag.
+3. In Actions, run `Publish to Chrome Web Store` and `Publish to addons.mozilla.org` with the same tag.
 4. Pull `main`: `Build` has committed the version to it.
 
-`Build` writes the version to both manifests, makes the packages, tests them and has addons.mozilla.org validate the Firefox package. Then it commits the manifests to `main` as `Version 1.0.1` and creates the release on that commit. It sends nothing to the stores. `Publish` takes the packages of the release and sends them to both stores, which review the version and publish it by themselves.
+`Build` writes the version to both manifests, makes the packages, tests them and has addons.mozilla.org validate the Firefox package. Then it commits the manifests to `main` as `Version 1.0.1` and creates the release on that commit. It sends nothing to the stores. Each of the two `Publish` workflows takes its package of the release and sends it to its store, which reviews the version and publishes it by itself.
 
 The version is three numbers and must be higher than the last one: the stores refuse anything else. If `Build` fails, fix the cause and run it again with the same version.
 
-A version cannot be taken back from the stores: a mistake is fixed only by the next version, and its review takes days. So `Publish` is a run of its own, started when the release has been tried. If a store refuses the package for a reason that passes, such as the previous version still being in review, run `Publish` again later.
+A version cannot be taken back from the stores: a mistake is fixed only by the next version, and its review takes days. So publishing is a run of its own for each store, started when the release has been tried: a version may go to one store now and to the other later. If a store refuses the package for a reason that passes, such as the previous version still being in review, run its workflow again later.
 
-A store is skipped until its keys are added. The very first version is uploaded to the stores by hand: download both `*-store.zip` packages from the release page.
+A `Publish` workflow fails at once if the keys of its store are not added. The very first version is uploaded to the stores by hand: download both `*-store.zip` packages from the release page.
 
 The release has three packages. The stores take only `*-store.zip`, with `manifest.json` at the top. To try the extension by hand, load `*-firefox-store.zip` as it is in `about:debugging#/runtime/this-firefox`. Chrome loads only a folder: unpack `*-chrome.zip`, which holds one, and load it in `chrome://extensions` with developer mode on.
 
@@ -19,7 +19,7 @@ If addons.mozilla.org finds errors in the package, nothing is committed and no r
 
 `Test` runs by itself on every push to `main` and on pull requests.
 
-`Google` runs once a day and asks the real Google Translate the way the extension does without a key. The tests talk to a stand-in, so only this run tells that Google has changed or closed the address. GitHub sends a letter when it fails. A warning on the page of the run means that Google has limited the address of GitHub and nothing was learnt that day. GitHub turns scheduled runs off after 60 days without commits: turn `Google` on again in Actions.
+`Check Google Translate` runs once a day and asks the real Google Translate the way the extension does without a key. The tests talk to a stand-in, so only this run tells that Google has changed or closed the address. GitHub sends a letter when it fails. A warning on the page of the run means that Google has limited the address of GitHub and nothing was learnt that day. GitHub turns scheduled runs off after 60 days without commits: turn `Check Google Translate` on again in Actions.
 
 ## Store keys
 

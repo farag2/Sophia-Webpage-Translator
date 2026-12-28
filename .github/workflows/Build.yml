@@ -1,6 +1,6 @@
 name: Build
 
-# Writes the version to the manifests, makes the release and stops there. The stores get a version only from Publish
+# Writes the version to the manifests, makes the release and stops there. The stores get a version only from the two Publish workflows
 on:
   workflow_dispatch:
     inputs:

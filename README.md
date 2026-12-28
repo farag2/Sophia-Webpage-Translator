@@ -40,6 +40,10 @@ Translates web pages in place with Google Translate or DeepL, part by part as yo
 
 ## Install
 
+Get the extension for your browser:
+
+<a href="https://chromewebstore.google.com/detail/sophia-webpage-translator/jblbjckecpkonmcilcmciacdfadggfkk"><img src="./img/chrome-web-store.png" alt="Available in the Chrome Web Store" height="60"></a>
+
 | Browser | Version | Where |
 |---|---|---|
 | Chrome, Edge and other Chromium browsers | 125 and later | [Chrome Web Store](https://chromewebstore.google.com/detail/sophia-webpage-translator/jblbjckecpkonmcilcmciacdfadggfkk) |

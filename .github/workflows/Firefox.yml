@@ -1,0 +1,46 @@
+name: Publish to addons.mozilla.org
+
+# Sends the Firefox package of a release to addons.mozilla.org. Run it by hand after trying the release:
+# a version cannot be taken back from the store
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag"
+        required: true
+
+jobs:
+  Publish:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      # Whether the keys are added. The keys themselves are given only to the step that needs them
+      FIREFOX: ${{ secrets.AMO_KEY != '' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@main
+
+      - name: Check store keys
+        if: env.FIREFOX != 'true'
+        run: |
+          Write-Warning -Message "The keys of addons.mozilla.org are not added to the repository secrets: see docs/releasing.md."
+
+          # Exit with a non-zero status to fail the job
+          exit 1
+
+      # The same file that Build has tested
+      - name: Download the package of the release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          gh release download $env:INPUT_TAG --pattern "*-firefox-store.zip" --dir dist
+
+      - name: Publish to addons.mozilla.org
+        env:
+          AMO_KEY: ${{ secrets.AMO_KEY }}
+          AMO_SECRET: ${{ secrets.AMO_SECRET }}
+        run: |
+          . "Scripts\Firefox.ps1"

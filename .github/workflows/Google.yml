@@ -1,4 +1,4 @@
-name: Google
+name: Check Google Translate
 
 # The tests talk to a stand-in. This asks the real Google Translate once a day,
 # to learn that translation without a key has stopped working before the users do
@@ -8,7 +8,7 @@ on:
     - cron: "17 5 * * *"
 
 jobs:
-  Google:
+  Check:
     runs-on: windows-latest
     timeout-minutes: 10
     permissions:
@@ -17,6 +17,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@main
 
-      - name: Check Google Translate
+      - name: Ask Google Translate
         run: |
           . "Scripts\Google.ps1"
