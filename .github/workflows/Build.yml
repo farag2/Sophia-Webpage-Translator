@@ -1,6 +1,6 @@
 name: Build
 
-# Makes the release and stops there. The stores get a version only from Publish
+# Writes the version to the manifests, makes the release and stops there. The stores get a version only from Publish
 on:
   workflow_dispatch:
     inputs:
@@ -21,19 +21,25 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@main
 
-      - name: Check release tag
+      # The version is typed once, as the release tag, and written to both manifests
+      - name: Set version
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           INPUT_TAG: ${{ inputs.tag }}
         run: |
-          $Version = (Get-Content -Path "manifests\firefox.json" -Raw | ConvertFrom-Json).version
-
-          if ($env:INPUT_TAG -ne $Version)
+          # The release could not be created in the end, so nothing is started
+          gh release view $env:INPUT_TAG --json tagName 2>&1 | Out-Null
+          if ($LASTEXITCODE -eq 0)
           {
-              Write-Warning -Message "Release tag $($env:INPUT_TAG) doesn't match the version $Version in manifests\firefox.json."
+              Write-Warning -Message "The release $($env:INPUT_TAG) already exists."
 
               # Exit with a non-zero status to fail the job
               exit 1
           }
+          # Not finding the release is not a failure of the step
+          $global:LASTEXITCODE = 0
+
+          . "Scripts\Version.ps1" -Version $env:INPUT_TAG
 
       - name: Build
         run: |
@@ -53,6 +59,34 @@ jobs:
         run: |
           . "Scripts\Firefox.ps1" -Check
 
+      # The tag is put on this commit, so the code under the tag is the code in the packages.
+      # Nothing is committed when Build is run again with the same version
+      - name: Commit version
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          git add manifests
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0)
+          {
+              return
+          }
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --message "Version $($env:INPUT_TAG)"
+          if ($LASTEXITCODE -eq 0)
+          {
+              git push
+          }
+          if ($LASTEXITCODE -ne 0)
+          {
+              Write-Warning -Message "The version was not committed. If the branch has changed meanwhile, run Build again."
+
+              # Exit with a non-zero status to fail the job
+              exit 1
+          }
+
       - name: Uploading
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -61,5 +95,6 @@ jobs:
           $Tag    = $env:INPUT_TAG
           $Assets = @((Get-Item -Path "dist\*.zip").FullName)
           $Title  = Get-Date -Format "dd.MM.yyyy"
+          $Commit = git rev-parse HEAD
 
-          gh release create $Tag $Assets --title $Title --generate-notes --target $env:GITHUB_SHA
+          gh release create $Tag $Assets --title $Title --generate-notes --target $Commit
