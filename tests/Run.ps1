@@ -540,6 +540,16 @@ try
 	Stop-Translation | Out-Null
 	#endregion Google without a key stops answering
 
+	#region Settings page
+	$Manifest = Get-Content -Path "$Root\dist\$Kind\manifest.json" -Raw | ConvertFrom-Json
+	Test-Case "settings: the version of the extension" {
+		Test-Same (Invoke-Extension "return document.getElementById('version').textContent") $Manifest.version
+	}
+	Test-Case "settings: links to the project and its issues" {
+		Test-Same (Invoke-Extension "return [...document.querySelectorAll('.links a[href^=`"https://github.com/`"]')].map((a) => a.href + ' ' + !!a.textContent).join('|')") "$($Manifest.homepage_url)/issues true|$($Manifest.homepage_url) true"
+	}
+	#endregion Settings page
+
 	#region Text page
 	Invoke-Extension "setTimeout(() => location.assign('/text/text.html'), 0)" | Out-Null
 	# The page is ready once it has named the service: the buttons work from then on

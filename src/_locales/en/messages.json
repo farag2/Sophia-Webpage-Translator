@@ -304,6 +304,10 @@
   "privacyTitle": {
     "message": "Privacy policy"
   },
+  "reportProblem": {
+    "message": "Report a problem",
+    "description": "Link at the bottom of the settings to the list of issues on GitHub."
+  },
   "privacyAlong": {
     "message": "Along with the text the service receives the two languages, your IP address, the usual technical headers of your browser and your API key, if you use one."
   },

@@ -15,6 +15,14 @@ Translates web pages in place with Google Translate or DeepL, part by part as yo
 	</a>
 </kbd>
 <kbd>
+	<a href="https://addons.mozilla.org/firefox/addon/sophia-webpage-translator/">
+		<picture>
+			<source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/Firefox%20Add--ons.svg?logo=firefoxbrowser&amp;variant=outline&amp;size=sm&amp;mode=dark">
+			<img src="https://shieldcn.dev/badge/Firefox%20Add--ons.svg?logo=firefoxbrowser&amp;variant=outline&amp;size=sm&amp;mode=light" alt="Firefox Add-ons">
+		</picture>
+	</a>
+</kbd>
+<kbd>
 	<a href="https://github.com/farag2/Sophia-Webpage-Translator/releases/latest">
 		<picture>
 			<source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/release/farag2/Sophia-Webpage-Translator.svg?variant=outline&amp;size=sm&amp;mode=dark">
@@ -42,13 +50,13 @@ Translates web pages in place with Google Translate or DeepL, part by part as yo
 
 Get the extension for your browser:
 
-<a href="https://chromewebstore.google.com/detail/sophia-webpage-translator/jblbjckecpkonmcilcmciacdfadggfkk"><img src="./img/chrome-web-store.png" alt="Available in the Chrome Web Store" height="60"></a>
+<a href="https://chromewebstore.google.com/detail/sophia-webpage-translator/jblbjckecpkonmcilcmciacdfadggfkk"><img src="./img/chrome-web-store.png" alt="Available in the Chrome Web Store" height="60"></a> <a href="https://addons.mozilla.org/firefox/addon/sophia-webpage-translator/"><img src="./img/firefox-add-on.svg" alt="Get the add-on for Firefox" height="60"></a>
 
 | Browser | Version | Where |
 |---|---|---|
 | Chrome, Edge and other Chromium browsers | 125 and later | [Chrome Web Store](https://chromewebstore.google.com/detail/sophia-webpage-translator/jblbjckecpkonmcilcmciacdfadggfkk) |
-| Firefox | 140 and later, including ESR 153 | Under review at addons.mozilla.org |
-| Firefox for Android | 142 and later | Under review at addons.mozilla.org |
+| Firefox | 140 and later, including ESR 153 | [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/sophia-webpage-translator/) |
+| Firefox for Android | 142 and later | [Firefox Add-ons](https://addons.mozilla.org/android/addon/sophia-webpage-translator/) |
 
 Edge asks to allow extensions from other stores before it installs from the Chrome Web Store.
 

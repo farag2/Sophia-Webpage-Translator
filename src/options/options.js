@@ -10,6 +10,7 @@ const languages = languageList();
 
 localizePage();
 document.title = `${t("extShortName")}: ${t("settings")}`;
+$("version").textContent = api.runtime.getManifest().version;
 
 const update = (patch) => {
   Object.assign(settings, patch);
