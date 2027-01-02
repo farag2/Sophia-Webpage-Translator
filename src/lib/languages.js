@@ -49,14 +49,17 @@ export function languageName(code) {
  * characters in a row that cannot be chosen. Lists of macOS and Android belong to the system and have a line of their own.
  */
 function separator(select) {
-  if (/Mac|Android/.test(navigator.userAgent)) return document.createElement("hr");
+  // Firefox for Android shows <hr> as an empty row with a radio button, and a group without a name as a line
+  if (navigator.userAgent.includes("Android")) return document.createElement("optgroup");
+  if (navigator.userAgent.includes("Mac")) return document.createElement("hr");
   const canvas = document.createElement("canvas").getContext("2d");
   canvas.font = getComputedStyle(select).font;
-  // As wide as the list without its margins and scroll bar
-  const count = Math.floor((select.clientWidth - 44) / canvas.measureText("─").width);
+  // As wide as the list without its margins and scroll bar. A list that is not on screen has no width
+  const count = Math.floor(((select.clientWidth || 240) - 44) / canvas.measureText("─").width);
   const line = new Option("─".repeat(Math.max(count, 1)), "");
   line.className = "line";
-  line.disabled = true;
+  line.disabled = true; // arrow keys skip it
+  line.setAttribute("role", "separator"); // what screen readers are told instead of an option made of dashes
   return line;
 }
 
