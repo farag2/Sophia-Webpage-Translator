@@ -39,7 +39,7 @@ jobs:
           # Not finding the release is not a failure of the step
           $global:LASTEXITCODE = 0
 
-          . "Scripts\Version.ps1" -Version $env:INPUT_TAG
+          . "Scripts\Set_Version.ps1" -Version $env:INPUT_TAG
 
       - name: Build
         run: |
@@ -47,7 +47,7 @@ jobs:
 
       - name: Test
         run: |
-          . "Scripts\Test.ps1"
+          . "Scripts\Test_Extension.ps1"
 
       # The package is only validated here, as every upload to addons.mozilla.org is: no version is created.
       # A package that would be refused must not get a release
@@ -57,7 +57,7 @@ jobs:
           AMO_KEY: ${{ secrets.AMO_KEY }}
           AMO_SECRET: ${{ secrets.AMO_SECRET }}
         run: |
-          . "Scripts\Firefox.ps1" -Check
+          . "Scripts\Publish_Firefox.ps1" -Check
 
       # The tag is put on this commit, so the code under the tag is the code in the packages.
       # Nothing is committed when Build is run again with the same version

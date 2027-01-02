@@ -8,7 +8,7 @@
 	The same number is left as it is: Build can be run again after a failure.
 
 	.EXAMPLE
-	.\Scripts\Version.ps1 -Version 1.0.1
+	.\Scripts\Set_Version.ps1 -Version 1.0.1
 #>
 #Requires -Version 7.4
 param

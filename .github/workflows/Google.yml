@@ -19,4 +19,4 @@ jobs:
 
       - name: Ask Google Translate
         run: |
-          . "Scripts\Google.ps1"
+          . "Scripts\Check_Google_Translate.ps1"

@@ -11,10 +11,10 @@
 	No version is created: an upload becomes a version only by a request of its own
 
 	.EXAMPLE
-	.\Scripts\Firefox.ps1 -Check
+	.\Scripts\Publish_Firefox.ps1 -Check
 
 	.EXAMPLE
-	.\Scripts\Firefox.ps1
+	.\Scripts\Publish_Firefox.ps1
 
 	.LINK
 	https://mozilla.github.io/addons-server/topics/api/addons.html

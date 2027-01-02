@@ -43,4 +43,4 @@ jobs:
           AMO_KEY: ${{ secrets.AMO_KEY }}
           AMO_SECRET: ${{ secrets.AMO_SECRET }}
         run: |
-          . "Scripts\Firefox.ps1"
+          . "Scripts\Publish_Firefox.ps1"

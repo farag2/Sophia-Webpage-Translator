@@ -7,22 +7,6 @@
 Translates web pages in place with Google Translate or DeepL, part by part as you scroll
 
 <kbd>
-	<a href="https://chromewebstore.google.com/detail/sophia-webpage-translator/jblbjckecpkonmcilcmciacdfadggfkk">
-		<picture>
-			<source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/Chrome%20Web%20Store.svg?logo=chromewebstore&amp;variant=outline&amp;size=sm&amp;mode=dark">
-			<img src="https://shieldcn.dev/badge/Chrome%20Web%20Store.svg?logo=chromewebstore&amp;variant=outline&amp;size=sm&amp;mode=light" alt="Chrome Web Store">
-		</picture>
-	</a>
-</kbd>
-<kbd>
-	<a href="https://addons.mozilla.org/firefox/addon/sophia-webpage-translator/">
-		<picture>
-			<source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/Firefox%20Add--ons.svg?logo=firefoxbrowser&amp;variant=outline&amp;size=sm&amp;mode=dark">
-			<img src="https://shieldcn.dev/badge/Firefox%20Add--ons.svg?logo=firefoxbrowser&amp;variant=outline&amp;size=sm&amp;mode=light" alt="Firefox Add-ons">
-		</picture>
-	</a>
-</kbd>
-<kbd>
 	<a href="https://github.com/farag2/Sophia-Webpage-Translator/releases/latest">
 		<picture>
 			<source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/release/farag2/Sophia-Webpage-Translator.svg?variant=outline&amp;size=sm&amp;mode=dark">
@@ -187,7 +171,7 @@ GitHub Actions tests every push. See [releasing](docs/releasing.md).
 The tests run the built extension in the latest Chrome, Firefox and Firefox ESR, and in the oldest Chrome and Firefox that the manifests allow, against a local page and stand-ins for Google and DeepL. They need PowerShell 7.4. The browsers are downloaded to the `browsers` folder:
 
 ```powershell
-.\Scripts\Test.ps1
+.\Scripts\Test_Extension.ps1
 ```
 
 ## Translations

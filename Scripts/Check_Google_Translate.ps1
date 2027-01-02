@@ -10,7 +10,7 @@
 	it ends with a warning and not with an error.
 
 	.EXAMPLE
-	.\Scripts\Google.ps1
+	.\Scripts\Check_Google_Translate.ps1
 #>
 #Requires -Version 7.4
 $ErrorActionPreference = "Stop"

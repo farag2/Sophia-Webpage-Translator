@@ -44,4 +44,4 @@ jobs:
           CHROME_ITEM_ID: ${{ secrets.CHROME_ITEM_ID }}
           CHROME_SERVICE_ACCOUNT: ${{ secrets.CHROME_SERVICE_ACCOUNT }}
         run: |
-          . "Scripts\Chrome.ps1"
+          . "Scripts\Publish_Chrome.ps1"

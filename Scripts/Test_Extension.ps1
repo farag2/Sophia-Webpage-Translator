@@ -8,7 +8,7 @@
 	The oldest versions are those the manifests name, so they follow the manifests by themselves.
 
 	.EXAMPLE
-	.\Scripts\Test.ps1
+	.\Scripts\Test_Extension.ps1
 #>
 #Requires -Version 7.4
 $ErrorActionPreference = "Stop"

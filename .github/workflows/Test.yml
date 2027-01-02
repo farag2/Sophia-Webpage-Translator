@@ -25,4 +25,4 @@ jobs:
 
       - name: Test
         run: |
-          . "Scripts\Test.ps1"
+          . "Scripts\Test_Extension.ps1"
