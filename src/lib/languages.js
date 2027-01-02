@@ -44,8 +44,31 @@ export function languageName(code) {
   }
 }
 
-/** [code, localized name] pairs sorted by name. */
-export function languageList() {
+/**
+ * The line in a list. Chrome draws <hr> black and Firefox pale, whatever the styles say, so the line is made of
+ * characters in a row that cannot be chosen. Lists of macOS and Android belong to the system and have a line of their own.
+ */
+function separator(select) {
+  if (/Mac|Android/.test(navigator.userAgent)) return document.createElement("hr");
+  const canvas = document.createElement("canvas").getContext("2d");
+  canvas.font = getComputedStyle(select).font;
+  // As wide as the list without its margins and scroll bar
+  const count = Math.floor((select.clientWidth - 44) / canvas.measureText("─").width);
+  const line = new Option("─".repeat(Math.max(count, 1)), "");
+  line.className = "line";
+  line.disabled = true;
+  return line;
+}
+
+/**
+ * Add to a <select>: English and the language of the browser, a line, then all languages sorted by name.
+ * The first two are in the full list as well. Setting the value of the <select> picks the upper copy.
+ */
+export function addLanguages(select) {
+  const option = (code) => new Option(languageName(code), code);
+  const common = new Set(["en", normalizeLanguage(api.i18n.getUILanguage()) || "en"]);
   const collator = new Intl.Collator(api.i18n.getUILanguage());
-  return LANGUAGES.map((code) => [code, languageName(code)]).sort((a, b) => collator.compare(a[1], b[1]));
+  const all = LANGUAGES.map(option).sort((a, b) => collator.compare(a.text, b.text));
+  select.append(...[...common].map(option), ...all);
+  all[0].before(separator(select)); // the width is known once the languages are there
 }

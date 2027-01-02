@@ -42,6 +42,10 @@ button, select, input[type="text"], input[type="password"], textarea {
 }
 button { cursor: pointer; }
 button:hover, select:hover { background: var(--control-hover); }
+/* Lists of languages: --card over --back, and a line in the blue of the icon, see separator() in languages.js */
+@media (prefers-color-scheme: dark) { option { background-color: #383c49; } }
+select hr { color: #0078d4; }
+option.line { color: #0078d4; }
 button:active { background: var(--control-pressed); }
 input[type="text"], input[type="password"], textarea { border-bottom-color: var(--field-bottom); }
 input[type="text"]:focus, input[type="password"]:focus, textarea:focus {

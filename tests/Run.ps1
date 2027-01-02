@@ -548,6 +548,16 @@ try
 	Test-Case "settings: links to the project and its issues" {
 		Test-Same (Invoke-Extension "return [...document.querySelectorAll('.links a[href^=`"https://github.com/`"]')].map((a) => a.href + ' ' + !!a.textContent).join('|')") "$($Manifest.homepage_url)/issues true|$($Manifest.homepage_url) true"
 	}
+	# Put the browser into the given language and describe its list: the codes above the line, then how many are below it
+	$Options = "const { LANGUAGES, addLanguages } = await import('/lib/languages.js'); const real = api.i18n.getUILanguage;
+		api.i18n.getUILanguage = () => '{0}'; const select = document.createElement('select'); document.body.append(select); addLanguages(select); select.remove(); api.i18n.getUILanguage = real;
+		const list = [...select.children]; const line = list.findIndex((item) => item.disabled); const below = new Set(list.slice(line + 1).map((item) => item.value));
+		return list.slice(0, line).map((item) => item.value).join(' ') + ' | ' + LANGUAGES.every((code) => below.has(code)) + ' ' + (list.length - line - 1 === LANGUAGES.length)"
+	Test-Case "languages: English and the browser's own come first" {Test-Same (Invoke-Extension $Options.Replace("{0}", "ru-RU")) "en ru | true true"}
+	Test-Case "languages: an English browser has one on top" {Test-Same (Invoke-Extension $Options.Replace("{0}", "en-US")) "en | true true"}
+	Test-Case "settings: a language from the top is shown there" {
+		Invoke-Extension "const select = document.getElementById('target'); const before = select.value; select.value = 'en'; const index = select.selectedIndex; select.value = before; return index === 0 && /^─+$/.test(select.querySelector('.line').text)"
+	}
 	#endregion Settings page
 
 	#region Text page

@@ -1,6 +1,6 @@
 import { api, localizePage, t } from "../lib/api.js";
 import { hasConsent } from "../lib/consent.js";
-import { languageList, languageName, normalizeLanguage } from "../lib/languages.js";
+import { addLanguages, languageName, normalizeLanguage } from "../lib/languages.js";
 import { loadSettings, showService } from "../lib/settings.js";
 import "../content/segments.js";
 
@@ -10,7 +10,7 @@ const $ = (id) => document.getElementById(id);
 localizePage();
 document.title = t("translateText");
 
-$("target").append(...languageList().map(([code, name]) => new Option(name, code)));
+addLanguages($("target"));
 const settings = await loadSettings();
 $("target").value = settings.target;
 showService($("service"), settings.provider);

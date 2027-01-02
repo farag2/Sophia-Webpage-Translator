@@ -1,6 +1,6 @@
 import { api, localizePage, t } from "../lib/api.js";
 import { hasConsent, openConsentPage } from "../lib/consent.js";
-import { languageList, languageName, normalizeLanguage } from "../lib/languages.js";
+import { addLanguages, languageName, normalizeLanguage } from "../lib/languages.js";
 import { ALL_SITES, hasAccess, loadSettings, originPattern, saveSettings, showService, siteMatches, siteOf } from "../lib/settings.js";
 
 const $ = (id) => document.getElementById(id);
@@ -21,9 +21,9 @@ let siteAccess = true; // until showRules() has asked the browser
 
 // ---------------------------------------------------------------- languages
 
-const languages = languageList();
-$("target").append(...languages.map(([code, name]) => new Option(name, code)));
-$("source").append(new Option(t("detectLanguage"), "auto"), ...languages.map(([code, name]) => new Option(name, code)));
+addLanguages($("target"));
+$("source").append(new Option(t("detectLanguage"), "auto"));
+addLanguages($("source"));
 $("target").value = settings.target;
 
 $("target").addEventListener("change", async () => {

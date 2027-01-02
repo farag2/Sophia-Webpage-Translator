@@ -1,12 +1,11 @@
 import { api, localizePage, t } from "../lib/api.js";
-import { languageList, languageName } from "../lib/languages.js";
+import { addLanguages, languageName } from "../lib/languages.js";
 import {
   ALL_SITES, SERVICE_HOSTS, hasAccess, loadKey, loadSettings, saveKey, saveSettings, showService,
 } from "../lib/settings.js";
 
 const $ = (id) => document.getElementById(id);
 const settings = await loadSettings();
-const languages = languageList();
 
 localizePage();
 document.title = `${t("extShortName")}: ${t("settings")}`;
@@ -19,7 +18,7 @@ const update = (patch) => {
 
 // ---------------------------------------------------------------- simple settings
 
-$("target").append(...languages.map(([code, name]) => new Option(name, code)));
+addLanguages($("target"));
 $("target").value = settings.target;
 $("target").addEventListener("change", () => update({ target: $("target").value }));
 
@@ -62,7 +61,8 @@ LISTS.forEach(showList);
 for (const select of document.querySelectorAll("[data-add]")) {
   const name = select.dataset.add;
   const opposite = name === "alwaysLanguages" ? "neverLanguages" : "alwaysLanguages";
-  select.append(new Option(t("addLanguage"), ""), ...languages.map(([code, label]) => new Option(label, code)));
+  select.append(new Option(t("addLanguage"), ""));
+  addLanguages(select);
   select.addEventListener("change", async () => {
     const code = select.value;
     select.value = "";
